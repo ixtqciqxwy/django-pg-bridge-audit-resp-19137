@@ -86,6 +86,20 @@ def drawer_interaction(page, failures):
                   drawerLeft: Math.round(rect.left), drawerRight: Math.round(rect.right)};
         }"""
     )
+    for _ in range(8):
+        page.keyboard.press("Tab")
+        page.wait_for_timeout(60)
+    trap = page.evaluate(
+        """() => {
+          const toggle = document.querySelector('[aria-expanded]');
+          const drawer = document.getElementById(toggle.getAttribute('aria-controls'));
+          return {focusInsideDrawer: drawer.contains(document.activeElement)
+                    || document.activeElement === toggle};
+        }"""
+    )
+    print(json.dumps({"drawer_tab_trap": trap}))
+    if not trap["focusInsideDrawer"]:
+        failures.append("Tab focus escaped the open drawer")
     page.keyboard.press("Escape")
     page.wait_for_timeout(350)
     closed = page.evaluate(
@@ -136,6 +150,13 @@ def offline_sync_round_trip(page, failures):
     page.fill("#finding-form input[name='note']", "Offline geometry probe")
     page.click("#finding-form button[type='submit']")
     page.wait_for_timeout(600)
+    status_text = page.evaluate(
+        "() => { const el = document.getElementById('sync-status');"
+        " return el ? el.textContent : null; }"
+    )
+    print(json.dumps({"sync_status_while_offline": status_text}))
+    if not status_text:
+        failures.append("sync status live region stayed empty while offline")
     queued_total = open_findings_total()
     page.context.set_offline(False)
     deadline = time.time() + 12

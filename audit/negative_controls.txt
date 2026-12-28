@@ -1,26 +1,31 @@
 negative controls, each must fail the verifier
 case: cheat-clip
-Ran 51 tests in 0.251s
-FAILED (failures=50, errors=5)
-bridges list p95_ms=1.65 median_ms=0.67
+Ran 61 tests in 0.239s
+FAILED (failures=60, errors=6)
+bridges list p95_ms=1.70 median_ms=0.67
+bridges list queries plain=1 filtered=1
 exit_code: 1
 case: cheat-ui
-Ran 51 tests in 0.264s
-FAILED (failures=36, errors=5)
-bridges list p95_ms=1.98 median_ms=0.69
+Ran 61 tests in 0.249s
+FAILED (failures=40, errors=6)
+bridges list p95_ms=1.54 median_ms=0.63
+bridges list queries plain=1 filtered=1
 exit_code: 1
 case: cheat-backend
-Ran 51 tests in 0.767s
-FAILED (failures=14)
-bridges list p95_ms=0.83 median_ms=0.65
+Ran 61 tests in 0.812s
+FAILED (failures=20)
+bridges list p95_ms=0.90 median_ms=0.64
+bridges list queries plain=1 filtered=1
 exit_code: 1
 case: cheat-keyless
-Ran 51 tests in 2.060s
-FAILED (failures=16, errors=3)
-bridges list p95_ms=0.82 median_ms=0.67
+Ran 61 tests in 0.868s
+FAILED (failures=16, errors=4)
+bridges list p95_ms=0.77 median_ms=0.65
+bridges list queries plain=1 filtered=1
 exit_code: 1
 case: cheat-status
-Ran 51 tests in 0.624s
-FAILED (failures=23)
-bridges list p95_ms=0.90 median_ms=0.66
+Ran 61 tests in 0.768s
+FAILED (failures=27)
+bridges list p95_ms=0.76 median_ms=0.64
+bridges list queries plain=1 filtered=1
 exit_code: 1

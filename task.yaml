@@ -27,6 +27,9 @@ invariants:
   idempotency_key_max_chars: 80
   rejected_payload_consumes_key: false
   open_findings_semantics: bridge total under every filter
+  checklist_must_belong_to_bridge: true
+  bridges_list_max_queries: 3
+  queue_flush_order: fifo with capped backoff retry
   bridges_list_p95_ms_max: 120
 fixtures:
   bridges: 16

@@ -8,17 +8,20 @@ case: nop
 {"scrollWidth": 1440, "clientWidth": 1440, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "1440x900"}
 {"scrollWidth": 1306, "clientWidth": 768, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "768x1024"}
 {"scrollWidth": 1306, "clientWidth": 390, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "390x844"}
+{"sync_status_while_offline": null}
 {"offline_sync": {"before": 72, "while_offline": 72, "after_reconnect": 72, "after_second_flush": 72}}
-{"ok": false, "failures": ["1440x900 touch target height 28", "768x1024 horizontal overflow", "768x1024 touch target height 28", "768x1024 drawer toggle not visible", "390x844 horizontal overflow", "390x844 touch target height 28", "390x844 drawer toggle not visible", "drawer toggle missing at 390x844", "filter state lost after resize to 1440x900", "filtered page overflow after resize to 768x1024", "filter state lost after resize to 768x1024", "filtered page overflow after resize to 390x844", "filter state lost after resize to 390x844", "offline finding did not land exactly once: 72 to 72"]}
+{"ok": false, "failures": ["1440x900 touch target height 28", "768x1024 horizontal overflow", "768x1024 touch target height 28", "768x1024 drawer toggle not visible", "390x844 horizontal overflow", "390x844 touch target height 28", "390x844 drawer toggle not visible", "drawer toggle missing at 390x844", "filter state lost after resize to 1440x900", "filtered page overflow after resize to 768x1024", "filter state lost after resize to 768x1024", "filtered page overflow after resize to 390x844", "filter state lost after resize to 390x844", "sync status live region stayed empty while offline", "offline finding did not land exactly once: 72 to 72"]}
 exit_code: 1
 case: oracle
 {"scrollWidth": 1440, "clientWidth": 1440, "minTargetH": 44, "minTargetW": 69.34375, "drawerToggleVisible": false, "ariaExpanded": "false", "viewport": "1440x900"}
 {"scrollWidth": 768, "clientWidth": 768, "minTargetH": 44, "minTargetW": 73.53125, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "768x1024"}
 {"scrollWidth": 390, "clientWidth": 390, "minTargetH": 44, "minTargetW": 73.53125, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "390x844"}
+{"drawer_tab_trap": {"focusInsideDrawer": true}}
 {"drawer_open": {"ariaExpanded": "true", "drawerLeft": 0, "drawerRight": 260}, "drawer_closed": {"ariaExpanded": "false", "focusOnToggle": true}}
 {"scrollWidth": 1440, "clientWidth": 1440, "severity": "high", "query": "?district=Northbank&severity=high", "resize_to": "1440x900"}
 {"scrollWidth": 768, "clientWidth": 768, "severity": "high", "query": "?district=Northbank&severity=high", "resize_to": "768x1024"}
 {"scrollWidth": 390, "clientWidth": 390, "severity": "high", "query": "?district=Northbank&severity=high", "resize_to": "390x844"}
+{"sync_status_while_offline": "Finding queued for sync."}
 {"offline_sync": {"before": 72, "while_offline": 72, "after_reconnect": 73, "after_second_flush": 73}}
 {"ok": true, "failures": []}
 exit_code: 0
@@ -26,10 +29,12 @@ case: alt
 {"scrollWidth": 1440, "clientWidth": 1440, "minTargetH": 48, "minTargetW": 69.625, "drawerToggleVisible": false, "ariaExpanded": "false", "viewport": "1440x900"}
 {"scrollWidth": 768, "clientWidth": 768, "minTargetH": 48, "minTargetW": 83.703125, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "768x1024"}
 {"scrollWidth": 390, "clientWidth": 390, "minTargetH": 48, "minTargetW": 86, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "390x844"}
+{"drawer_tab_trap": {"focusInsideDrawer": true}}
 {"drawer_open": {"ariaExpanded": "true", "drawerLeft": 0, "drawerRight": 272}, "drawer_closed": {"ariaExpanded": "false", "focusOnToggle": true}}
 {"scrollWidth": 1440, "clientWidth": 1440, "severity": "high", "query": "?district=Northbank&severity=high", "resize_to": "1440x900"}
 {"scrollWidth": 768, "clientWidth": 768, "severity": "high", "query": "?district=Northbank&severity=high", "resize_to": "768x1024"}
 {"scrollWidth": 390, "clientWidth": 390, "severity": "high", "query": "?district=Northbank&severity=high", "resize_to": "390x844"}
+{"sync_status_while_offline": "Finding queued for sync."}
 {"offline_sync": {"before": 72, "while_offline": 72, "after_reconnect": 73, "after_second_flush": 73}}
 {"ok": true, "failures": []}
 exit_code: 0

@@ -1,9 +1,9 @@
 case: nop unmodified workspace
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.okHmbsax8V/nop
-started_utc: 2026-12-28T17:44:31Z
-verifier target: /tmp/tmp.okHmbsax8V/nop
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.4I4rbPYmd7/nop
+started_utc: 2026-12-28T17:47:38Z
+verifier target: /tmp/tmp.4I4rbPYmd7/nop
 verifier python: /tmp/venv19137/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.okHmbsax8V/nop/staticfiles/
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.4I4rbPYmd7/nop/staticfiles/
   mw_instance = middleware(adapted_handler)
 
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='boolean bridge_id') ... FAIL
@@ -24,6 +24,12 @@ test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidat
 test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... FAIL
 test_long_and_unicode_notes_round_trip_intact (__main__.BoundaryValidationTests.test_long_and_unicode_notes_round_trip_intact) ... ERROR
 test_note_whitespace_is_trimmed_before_storage (__main__.BoundaryValidationTests.test_note_whitespace_is_trimmed_before_storage) ... ERROR
+test_checklist_of_another_bridge_is_422_and_key_stays_usable (__main__.ChecklistCouplingTests.test_checklist_of_another_bridge_is_422_and_key_stays_usable) ... FAIL
+test_checklist_of_same_bridge_is_stored_and_echoed (__main__.ChecklistCouplingTests.test_checklist_of_same_bridge_is_stored_and_echoed) ... ERROR
+test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) ... 
+  test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='unknown') ... FAIL
+  test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='boolean') ... FAIL
+  test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='string') ... FAIL
 test_concurrent_distinct_keys_each_land_once (__main__.CoupledSyncFaultTests.test_concurrent_distinct_keys_each_land_once) ... FAIL
 test_invalid_replay_is_422_and_original_row_untouched (__main__.CoupledSyncFaultTests.test_invalid_replay_is_422_and_original_row_untouched) ... FAIL
 test_mixed_duplicate_and_distinct_concurrent_retries (__main__.CoupledSyncFaultTests.test_mixed_duplicate_and_distinct_concurrent_retries) ... FAIL
@@ -51,6 +57,7 @@ test_severity_filter_actually_filters (__main__.FixtureAndDesktopParityTests.tes
 test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_concurrent_retries_store_one_row) ... FAIL
 test_different_key_creates_new_row (__main__.IdempotentSyncTests.test_different_key_creates_new_row) ... ok
 test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays) ... FAIL
+test_bridges_list_stays_within_query_budget (__main__.QueryBudgetTests.test_bridges_list_stays_within_query_budget) ... ok
 test_breakpoints_cover_drawer_and_card_widths (__main__.ResponsiveContractTests.test_breakpoints_cover_drawer_and_card_widths) ... FAIL
 test_drawer_aria_markup (__main__.ResponsiveContractTests.test_drawer_aria_markup) ... FAIL
 test_drawer_js_escape_and_aria_toggle (__main__.ResponsiveContractTests.test_drawer_js_escape_and_aria_toggle) ... FAIL
@@ -70,6 +77,12 @@ test_duplicate_key_with_different_payload_replays_original (__main__.SyncSemanti
 test_findings_endpoint_rejects_get (__main__.SyncSemanticsExtraTests.test_findings_endpoint_rejects_get) ... ok
 test_idempotency_key_is_stored_on_the_row (__main__.SyncSemanticsExtraTests.test_idempotency_key_is_stored_on_the_row) ... FAIL
 test_severity_filter_state_survives_in_rendered_page (__main__.SyncSemanticsExtraTests.test_severity_filter_state_survives_in_rendered_page) ... FAIL
+test_drawer_traps_tab_focus_while_open (__main__.SyncStatusAndAdaptationContractTests.test_drawer_traps_tab_focus_while_open) ... FAIL
+test_failed_flush_retries_with_capped_backoff (__main__.SyncStatusAndAdaptationContractTests.test_failed_flush_retries_with_capped_backoff) ... FAIL
+test_js_announces_queue_and_sync_completion (__main__.SyncStatusAndAdaptationContractTests.test_js_announces_queue_and_sync_completion) ... FAIL
+test_queue_flushes_in_fifo_order (__main__.SyncStatusAndAdaptationContractTests.test_queue_flushes_in_fifo_order) ... FAIL
+test_reduced_motion_dark_scheme_and_print_styles_exist (__main__.SyncStatusAndAdaptationContractTests.test_reduced_motion_dark_scheme_and_print_styles_exist) ... FAIL
+test_sync_status_live_region_is_rendered (__main__.SyncStatusAndAdaptationContractTests.test_sync_status_live_region_is_rendered) ... FAIL
 test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors) ... FAIL
 test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... FAIL
 test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... FAIL
@@ -111,7 +124,7 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
     return func(request, *args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.okHmbsax8V/nop/bridges/views.py", line 66, in api_findings
+  File "/tmp/tmp.4I4rbPYmd7/nop/bridges/views.py", line 66, in api_findings
     note = (payload.get("note") or "").strip()
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'int' object has no attribute 'strip'
@@ -148,7 +161,7 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
     return func(request, *args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.okHmbsax8V/nop/bridges/views.py", line 64, in api_findings
+  File "/tmp/tmp.4I4rbPYmd7/nop/bridges/views.py", line 64, in api_findings
     bridge_id = payload.get("bridge_id")
                 ^^^^^^^^^^^
 AttributeError: 'list' object has no attribute 'get'
@@ -185,7 +198,7 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
     return func(request, *args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.okHmbsax8V/nop/bridges/views.py", line 64, in api_findings
+  File "/tmp/tmp.4I4rbPYmd7/nop/bridges/views.py", line 64, in api_findings
     bridge_id = payload.get("bridge_id")
                 ^^^^^^^^^^^
 AttributeError: 'str' object has no attribute 'get'
@@ -217,6 +230,15 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/db/models/query.py", line 649, in get
     raise self.model.DoesNotExist(
 bridges.models.Finding.DoesNotExist: Finding matching query does not exist.
+
+======================================================================
+ERROR: test_checklist_of_same_bridge_is_stored_and_echoed (__main__.ChecklistCouplingTests.test_checklist_of_same_bridge_is_stored_and_echoed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 693, in test_checklist_of_same_bridge_is_stored_and_echoed
+    self.assertEqual(body["bridge_id"], bridge.id)
+                     ~~~~^^^^^^^^^^^^^
+KeyError: 'bridge_id'
 
 ======================================================================
 FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='boolean bridge_id')
@@ -323,20 +345,52 @@ Traceback (most recent call last):
 AssertionError: 201 != 200
 
 ======================================================================
+FAIL: test_checklist_of_another_bridge_is_422_and_key_stays_usable (__main__.ChecklistCouplingTests.test_checklist_of_another_bridge_is_422_and_key_stays_usable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 712, in test_checklist_of_another_bridge_is_422_and_key_stays_usable
+    self.assertEqual(rejected.status_code, 422, rejected.content[:200])
+AssertionError: 201 != 422 : b'{"id": 82, "duplicate": false}'
+
+======================================================================
+FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='unknown')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 743, in test_unknown_or_boolean_checklist_is_422
+    self.assertEqual(response.status_code, 422, response.content[:200])
+AssertionError: 201 != 422 : b'{"id": 84, "duplicate": false}'
+
+======================================================================
+FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='boolean')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 743, in test_unknown_or_boolean_checklist_is_422
+    self.assertEqual(response.status_code, 422, response.content[:200])
+AssertionError: 201 != 422 : b'{"id": 85, "duplicate": false}'
+
+======================================================================
+FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='string')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 743, in test_unknown_or_boolean_checklist_is_422
+    self.assertEqual(response.status_code, 422, response.content[:200])
+AssertionError: 201 != 422 : b'{"id": 86, "duplicate": false}'
+
+======================================================================
 FAIL: test_concurrent_distinct_keys_each_land_once (__main__.CoupledSyncFaultTests.test_concurrent_distinct_keys_each_land_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 375, in test_concurrent_distinct_keys_each_land_once
     self.assertEqual(stored, set(keys))
 AssertionError: Items in the second set but not the first:
-'verifier-distinct-4'
-'verifier-distinct-7'
-'verifier-distinct-6'
-'verifier-distinct-2'
 'verifier-distinct-1'
-'verifier-distinct-5'
 'verifier-distinct-0'
 'verifier-distinct-3'
+'verifier-distinct-7'
+'verifier-distinct-5'
+'verifier-distinct-6'
+'verifier-distinct-4'
+'verifier-distinct-2'
 
 ======================================================================
 FAIL: test_invalid_replay_is_422_and_original_row_untouched (__main__.CoupledSyncFaultTests.test_invalid_replay_is_422_and_original_row_untouched)
@@ -352,7 +406,7 @@ FAIL: test_mixed_duplicate_and_distinct_concurrent_retries (__main__.CoupledSync
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 396, in test_mixed_duplicate_and_distinct_concurrent_retries
     self.assertEqual(len(shared_ids), 1, results)
-AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 92), ('verifier-mixed-shared', 201, 97), ('verifier-mixed-shared', 201, 93), ('verifier-mixed-shared', 201, 91), ('verifier-mixed-shared', 201, 95), ('verifier-mixed-shared', 201, 94), ('verifier-mixed-solo-0', 201, 100), ('verifier-mixed-solo-1', 201, 98), ('verifier-mixed-solo-2', 201, 96), ('verifier-mixed-solo-3', 201, 99)]
+AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 97), ('verifier-mixed-shared', 201, 105), ('verifier-mixed-shared', 201, 96), ('verifier-mixed-shared', 201, 101), ('verifier-mixed-shared', 201, 98), ('verifier-mixed-shared', 201, 99), ('verifier-mixed-solo-0', 201, 102), ('verifier-mixed-solo-1', 201, 104), ('verifier-mixed-solo-2', 201, 100), ('verifier-mixed-solo-3', 201, 103)]
 
 ======================================================================
 FAIL: test_open_findings_counter_increments_once_despite_retries (__main__.CoupledSyncFaultTests.test_open_findings_counter_increments_once_despite_retries)
@@ -512,7 +566,7 @@ FAIL: test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_c
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 170, in test_concurrent_retries_store_one_row
     self.assertEqual(len({row_id for _, row_id in results}), 1, results)
-AssertionError: 6 != 1 : [(201, 109), (201, 112), (201, 107), (201, 110), (201, 111), (201, 108)]
+AssertionError: 6 != 1 : [(201, 116), (201, 112), (201, 113), (201, 117), (201, 115), (201, 114)]
 
 ======================================================================
 FAIL: test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays)
@@ -658,6 +712,54 @@ Traceback (most recent call last):
 AssertionError: False is not true : severity filter selection not rendered back
 
 ======================================================================
+FAIL: test_drawer_traps_tab_focus_while_open (__main__.SyncStatusAndAdaptationContractTests.test_drawer_traps_tab_focus_while_open)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 790, in test_drawer_traps_tab_focus_while_open
+    self.assertIn('"Tab"', JS)
+AssertionError: '"Tab"' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+
+======================================================================
+FAIL: test_failed_flush_retries_with_capped_backoff (__main__.SyncStatusAndAdaptationContractTests.test_failed_flush_retries_with_capped_backoff)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 783, in test_failed_flush_retries_with_capped_backoff
+    self.assertIn("setTimeout", JS)
+AssertionError: 'setTimeout' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+
+======================================================================
+FAIL: test_js_announces_queue_and_sync_completion (__main__.SyncStatusAndAdaptationContractTests.test_js_announces_queue_and_sync_completion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 777, in test_js_announces_queue_and_sync_completion
+    self.assertIn("sync-status", JS)
+AssertionError: 'sync-status' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+
+======================================================================
+FAIL: test_queue_flushes_in_fifo_order (__main__.SyncStatusAndAdaptationContractTests.test_queue_flushes_in_fifo_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 787, in test_queue_flushes_in_fifo_order
+    self.assertRegex(JS, r"queue\[0\]|\.reduce\(")
+AssertionError: Regex didn't match: 'queue\\[0\\]|\\.reduce\\(' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+
+======================================================================
+FAIL: test_reduced_motion_dark_scheme_and_print_styles_exist (__main__.SyncStatusAndAdaptationContractTests.test_reduced_motion_dark_scheme_and_print_styles_exist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 795, in test_reduced_motion_dark_scheme_and_print_styles_exist
+    self.assertIn("prefers-reduced-motion", CSS)
+AssertionError: 'prefers-reduced-motion' not found in '/* Initial desktop only stylesheet.\n   Deliberate defects: fixed 1280px layout, 1100px table minimum,\n   28px controls, no breakpoints, no drawer behaviour. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n}\n'
+
+======================================================================
+FAIL: test_sync_status_live_region_is_rendered (__main__.SyncStatusAndAdaptationContractTests.test_sync_status_live_region_is_rendered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 771, in test_sync_status_live_region_is_rendered
+    self.assertIn('id="sync-status"', TEMPLATE)
+AssertionError: 'id="sync-status"' not found in '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Bridge inspection audit portal</title>\n  {% load static %}\n  <link rel="stylesheet" href="{% static \'css/audit.css\' %}">\n</head>\n<body>\n  <div class="layout">\n    <nav class="sidebar" id="sidebar">\n      <h1>Bridge audit</h1>\n      <ul>\n        <li><a href="/">All bridges</a></li>\n        <li><a href="/?district=Northbank">Northbank</a></li>\n        <li><a href="/?district=Eastvale">Eastvale</a></li>\n        <li><a href="/?district=Southmere">Southmere</a></li>\n        <li><a href="/?district=Westford">Westford</a></li>\n      </ul>\n    </nav>\n    <main class="content">\n      <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>\n      <form class="filter-bar" method="get" action="/">\n        <label>District <input type="text" name="district" value="{{ district }}"></label>\n        <button type="submit" class="btn">Filter</button>\n      </form>\n      <table class="defect-table">\n        <thead>\n          <tr>\n            <th>Bridge</th><th>District</th><th>River</th>\n            <th>Condition</th><th>Open findings</th><th>Review</th>\n          </tr>\n        </thead>\n        <tbody>\n          {% for bridge in bridges %}\n          <tr>\n            <td>{{ bridge.name }}</td>\n            <td>{{ bridge.district }}</td>\n            <td>{{ bridge.river }}</td>\n            <td>{{ bridge.condition_score }}</td>\n            <td>{{ bridge.open_findings }}</td>\n            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>\n          </tr>\n          {% endfor %}\n        </tbody>\n      </table>\n      <form id="finding-form" class="finding-form">\n        <label>Bridge id <input type="number" name="bridge_id" required></label>\n        <label>Severity\n          <select name="severity">\n            <option value="low">Low</option>\n            <option value="medium">Medium</option>\n            <option value="high">High</option>\n            <option value="critical">Critical</option>\n          </select>\n        </label>\n        <label>Note <input type="text" name="note" required></label>\n        <button type="submit" class="btn submit-btn">Record finding</button>\n      </form>\n    </main>\n  </div>\n  <script src="{% static \'js/audit.js\' %}"></script>\n</body>\n</html>\n'
+
+======================================================================
 FAIL: test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
@@ -685,7 +787,7 @@ Traceback (most recent call last):
     self.assert_rejected_422(response)
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 183, in assert_rejected_422
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 120, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 125, "duplicate": false}'
 
 ======================================================================
 FAIL: test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422)
@@ -708,9 +810,10 @@ Traceback (most recent call last):
 AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ----------------------------------------------------------------------
-Ran 51 tests in 0.242s
+Ran 61 tests in 0.245s
 
-FAILED (failures=49, errors=5)
+FAILED (failures=59, errors=6)
 boundary rejection cases=15
-bridges list p95_ms=1.84 median_ms=0.67
+bridges list p95_ms=1.63 median_ms=0.66
+bridges list queries plain=1 filtered=1
 exit_code: 1

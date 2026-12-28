@@ -1,7 +1,7 @@
 # Requirement traceability
 
 Each acceptance clause maps to the files that implement it and the checks
-that prove it. Test names refer to `verifier/test_bridge_audit.py` (51
+that prove it. Test names refer to `verifier/test_bridge_audit.py` (61
 tests, including a 15 case boundary rejection matrix). Browser rows refer
 to `verifier/playwright_geometry.py` with the executed log in
 `audit/playwright_geometry.txt`.
@@ -29,7 +29,7 @@ Checks: `test_seed_counts_are_deterministic` (16 bridges, 96 checklists,
 `verifier/check_postgres_backend.py` proving the django_pg8000 engine and
 unique idempotency column load under Postgres settings, logged in
 `audit/postgres_backend_check.txt`, and `verifier/postgres_live_check.py`
-running the full 51 test verifier for both implementations against a real
+running the full 61 test verifier for both implementations against a real
 PostgreSQL 16.2 server through the django_pg8000 backend, logged in
 `audit/postgres_live_check.txt`. Seed value 619137 is pinned in
 `task.yaml` and `seed_data.py`.
@@ -75,6 +75,21 @@ whitespace key, array, string and empty bodies),
 `test_key_at_80_character_limit_is_accepted_and_replays`,
 `test_note_whitespace_is_trimmed_before_storage` and
 `test_long_and_unicode_notes_round_trip_intact`.
+Checklist coupling and query budget:
+`test_checklist_of_same_bridge_is_stored_and_echoed`,
+`test_checklist_of_another_bridge_is_422_and_key_stays_usable`,
+`test_unknown_or_boolean_checklist_is_422`,
+`test_bridges_list_stays_within_query_budget` (measured 1 query plain
+and 1 filtered for both implementations).
+Sync status and adaptation contracts:
+`test_sync_status_live_region_is_rendered`,
+`test_js_announces_queue_and_sync_completion`,
+`test_failed_flush_retries_with_capped_backoff`,
+`test_queue_flushes_in_fifo_order`,
+`test_drawer_traps_tab_focus_while_open`,
+`test_reduced_motion_dark_scheme_and_print_styles_exist`, plus the
+browser drive checking Tab focus containment and a non-empty sync
+status while offline.
 Filter invariants and regression: `test_bridges_list_desktop_parity`,
 `test_district_filter`, `test_severity_filter_actually_filters`,
 `test_combined_filters`,
@@ -96,7 +111,7 @@ controls all exit 1, namely the overflow mask cheat, the responsive UI
 only cheat, the backend only cheat, a keyless server that mints a fresh
 key per request so retries duplicate, and a full adaptation whose
 validation answers 400 instead of 422. Reference and alternate
-implementations exit 0 with all 51 tests passing. The verifier accepts
+implementations exit 0 with all 61 tests passing. The verifier accepts
 media queries or container queries and localStorage or IndexedDB, so the
 pass is behavioural, not patch shaped.
 

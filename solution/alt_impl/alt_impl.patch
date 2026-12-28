@@ -1,8 +1,8 @@
 diff --git a/workspace/bridges/static/css/audit.css b/workspace/bridges/static/css/audit.css
-index 0f444c9..5ce00e6 100644
+index 0f444c9..fe02e32 100644
 --- a/workspace/bridges/static/css/audit.css
 +++ b/workspace/bridges/static/css/audit.css
-@@ -1,68 +1,169 @@
+@@ -1,68 +1,216 @@
 -/* Initial desktop only stylesheet.
 -   Deliberate defects: fixed 1280px layout, 1100px table minimum,
 -   28px controls, no breakpoints, no drawer behaviour. */
@@ -198,12 +198,59 @@ index 0f444c9..5ce00e6 100644
 +  .btn {
 +    width: 100%;
 +  }
++}
++
++#sync-status {
++  min-height: 24px;
++  margin: 8px 0;
++  font-size: 14px;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  * {
++    transition: none !important;
++    animation: none !important;
++  }
++}
++
++@media (prefers-color-scheme: dark) {
++  body {
++    background: #111827;
++    color: #e5e7eb;
++  }
++  .defect-table {
++    background: #1f2937;
++    color: #e5e7eb;
++  }
++  .defect-table th,
++  .defect-table td {
++    border-color: #374151;
++  }
++}
++
++@media print {
++  .drawer-toggle,
++  .menu-button,
++  .sidebar,
++  .filter-bar,
++  .finding-form {
++    display: none !important;
++  }
++  .layout {
++    display: block;
++  }
++  .content {
++    padding: 0;
++  }
++  .defect-table {
++    width: 100%;
++  }
  }
 diff --git a/workspace/bridges/static/js/audit.js b/workspace/bridges/static/js/audit.js
-index 966ffb4..7972e14 100644
+index 966ffb4..ef13fd8 100644
 --- a/workspace/bridges/static/js/audit.js
 +++ b/workspace/bridges/static/js/audit.js
-@@ -1,25 +1,112 @@
+@@ -1,25 +1,144 @@
 -// Initial desktop only script.
 -// Deliberate defects: findings post immediately with no offline queue,
 -// no idempotency key, and the sidebar has no drawer behaviour.
@@ -233,7 +280,30 @@ index 966ffb4..7972e14 100644
 +        applyDrawer(false);
 +        button.focus();
 +      }
++      if (event.key === "Tab" && sidebar.dataset.open === "true") {
++        var focusables = [button].concat(
++          Array.from(sidebar.querySelectorAll("a[href]"))
++        );
++        var index = focusables.indexOf(document.activeElement);
++        var next = event.shiftKey
++          ? focusables[(index - 1 + focusables.length) % focusables.length]
++          : focusables[(index + 1) % focusables.length];
++        event.preventDefault();
++        next.focus();
++      }
 +    });
++  }
++
++  var statusEl = document.getElementById("sync-status");
++  function setStatus(text) {
++    if (statusEl) {
++      statusEl.textContent = text;
++    }
++  }
++  var backoffMs = 1000;
++  function scheduleDrain() {
++    window.setTimeout(drain, backoffMs);
++    backoffMs = Math.min(backoffMs * 2, 30000);
 +  }
 +
 +  function openDb() {
@@ -288,10 +358,18 @@ index 966ffb4..7972e14 100644
 +            body: JSON.stringify(item.payload)
 +          }).then(function (response) {
 +            if (response.ok || response.status === 422) {
-+              return dequeue(item.key);
++              backoffMs = 1000;
++              return dequeue(item.key).then(function () {
++                return allQueued().then(function (left) {
++                  if (left.length === 0) {
++                    setStatus("All findings synced.");
++                  }
++                });
++              });
 +            }
++            scheduleDrain();
 +            return undefined;
-+          }).catch(function () { return undefined; });
++          }).catch(function () { scheduleDrain(); return undefined; });
 +        });
 +      }, Promise.resolve());
 +    });
@@ -323,6 +401,7 @@ index 966ffb4..7972e14 100644
 +      var key = window.crypto && window.crypto.randomUUID
 +        ? window.crypto.randomUUID()
 +        : "alt-" + Date.now() + "-" + Math.random().toString(16).slice(2);
++      setStatus("Finding queued for sync.");
 +      enqueue({
 +        key: key,
 +        payload: {
@@ -338,7 +417,7 @@ index 966ffb4..7972e14 100644
 +  drain();
  })();
 diff --git a/workspace/bridges/templates/audit.html b/workspace/bridges/templates/audit.html
-index bcc7bbb..ff69915 100644
+index bcc7bbb..bb33e5e 100644
 --- a/workspace/bridges/templates/audit.html
 +++ b/workspace/bridges/templates/audit.html
 @@ -9,7 +9,7 @@
@@ -372,7 +451,7 @@ index bcc7bbb..ff69915 100644
          <button type="submit" class="btn">Filter</button>
        </form>
        <table class="defect-table">
-@@ -35,12 +46,12 @@
+@@ -35,16 +46,17 @@
          <tbody>
            {% for bridge in bridges %}
            <tr>
@@ -391,11 +470,16 @@ index bcc7bbb..ff69915 100644
            </tr>
            {% endfor %}
          </tbody>
+       </table>
++      <p id="sync-status" role="status" aria-live="polite"></p>
+       <form id="finding-form" class="finding-form">
+         <label>Bridge id <input type="number" name="bridge_id" required></label>
+         <label>Severity
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..ae4671c 100644
+index fb98ef4..6ea78a7 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
-@@ -1,13 +1,16 @@
+@@ -1,72 +1,139 @@
 -"""HTTP views for the bridge audit portal (initial desktop only version).
 +"""Alternate adaptation views.
  
@@ -418,9 +502,10 @@ index fb98ef4..ae4671c 100644
  from django.http import JsonResponse
  from django.shortcuts import render
  from django.views.decorators.csrf import csrf_exempt
-@@ -15,58 +18,114 @@ from django.views.decorators.http import require_GET, require_POST
+ from django.views.decorators.http import require_GET, require_POST
  
- from .models import Bridge, Finding
+-from .models import Bridge, Finding
++from .models import Bridge, Finding, SpanChecklist
  
 -SEVERITIES = {"low", "medium", "high", "critical"}
 +ALLOWED_SEVERITIES = ("low", "medium", "high", "critical")
@@ -517,6 +602,13 @@ index fb98ef4..ae4671c 100644
 +    note = payload.get("note")
 +    if not isinstance(note, str) or not note.strip():
 +        problems["note"] = "note is required"
++    checklist_id = payload.get("checklist_id")
++    if checklist_id is not None and (
++        isinstance(checklist_id, bool)
++        or not isinstance(checklist_id, int)
++        or not SpanChecklist.objects.filter(pk=checklist_id, bridge_id=bridge_id).exists()
++    ):
++        problems["checklist_id"] = "checklist does not belong to this bridge"
 +    return problems
  
  
@@ -550,17 +642,18 @@ index fb98ef4..ae4671c 100644
 +            with transaction.atomic():
 +                finding = Finding.objects.create(
 +                    bridge_id=payload["bridge_id"],
++                    checklist_id=payload.get("checklist_id"),
 +                    severity=payload["severity"],
 +                    note=payload["note"].strip(),
 +                    idempotency_key=key,
 +                )
-+            return JsonResponse({"id": finding.id, "duplicate": False}, status=201)
++            return JsonResponse({"id": finding.id, "duplicate": False, "bridge_id": finding.bridge_id, "checklist_id": finding.checklist_id, "severity": finding.severity}, status=201)
 +        except IntegrityError:
 +            existing = Finding.objects.get(idempotency_key=key)
-+            return JsonResponse({"id": existing.id, "duplicate": True}, status=200)
++            return JsonResponse({"id": existing.id, "duplicate": True, "bridge_id": existing.bridge_id, "checklist_id": existing.checklist_id, "severity": existing.severity}, status=200)
 +        except OperationalError:
 +            existing = Finding.objects.filter(idempotency_key=key).first()
 +            if existing is not None:
-+                return JsonResponse({"id": existing.id, "duplicate": True}, status=200)
++                return JsonResponse({"id": existing.id, "duplicate": True, "bridge_id": existing.bridge_id, "checklist_id": existing.checklist_id, "severity": existing.severity}, status=200)
 +            time.sleep(0.05 * (attempt + 1))
 +    return JsonResponse({"errors": {"sync": "database busy, retry"}}, status=503)

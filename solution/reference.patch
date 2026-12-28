@@ -1,5 +1,5 @@
 diff --git a/workspace/bridges/static/css/audit.css b/workspace/bridges/static/css/audit.css
-index 0f444c9..dddffba 100644
+index 0f444c9..60ea925 100644
 --- a/workspace/bridges/static/css/audit.css
 +++ b/workspace/bridges/static/css/audit.css
 @@ -1,6 +1,9 @@
@@ -90,7 +90,7 @@ index 0f444c9..dddffba 100644
    cursor: pointer;
  }
  
-@@ -57,12 +81,93 @@ body {
+@@ -57,12 +81,140 @@ body {
  .finding-form {
    margin: 16px 0;
    display: flex;
@@ -185,12 +185,59 @@ index 0f444c9..dddffba 100644
 +  .btn {
 +    width: 100%;
 +  }
++}
++
++#sync-status {
++  min-height: 24px;
++  margin: 8px 0;
++  font-size: 14px;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  * {
++    transition: none !important;
++    animation: none !important;
++  }
++}
++
++@media (prefers-color-scheme: dark) {
++  body {
++    background: #111827;
++    color: #e5e7eb;
++  }
++  .defect-table {
++    background: #1f2937;
++    color: #e5e7eb;
++  }
++  .defect-table th,
++  .defect-table td {
++    border-color: #374151;
++  }
++}
++
++@media print {
++  .drawer-toggle,
++  .menu-button,
++  .sidebar,
++  .filter-bar,
++  .finding-form {
++    display: none !important;
++  }
++  .layout {
++    display: block;
++  }
++  .content {
++    padding: 0;
++  }
++  .defect-table {
++    width: 100%;
++  }
  }
 diff --git a/workspace/bridges/static/js/audit.js b/workspace/bridges/static/js/audit.js
-index 966ffb4..88a8c85 100644
+index 966ffb4..76d4364 100644
 --- a/workspace/bridges/static/js/audit.js
 +++ b/workspace/bridges/static/js/audit.js
-@@ -1,25 +1,100 @@
+@@ -1,25 +1,129 @@
 -// Initial desktop only script.
 -// Deliberate defects: findings post immediately with no offline queue,
 -// no idempotency key, and the sidebar has no drawer behaviour.
@@ -223,7 +270,30 @@ index 966ffb4..88a8c85 100644
 +        setDrawer(false);
 +        toggle.focus();
 +      }
++      if (event.key === "Tab" && sidebar.classList.contains("open")) {
++        var focusables = [toggle].concat(
++          Array.from(sidebar.querySelectorAll("a[href]"))
++        );
++        var index = focusables.indexOf(document.activeElement);
++        var next = event.shiftKey
++          ? focusables[(index - 1 + focusables.length) % focusables.length]
++          : focusables[(index + 1) % focusables.length];
++        event.preventDefault();
++        next.focus();
++      }
 +    });
++  }
++
++  var statusEl = document.getElementById("sync-status");
++  function setStatus(text) {
++    if (statusEl) {
++      statusEl.textContent = text;
++    }
++  }
++  var retryDelay = 1000;
++  function scheduleRetry() {
++    window.setTimeout(flushQueue, retryDelay);
++    retryDelay = Math.min(retryDelay * 2, 30000);
 +  }
 +
 +  var QUEUE_KEY = "bridgeFindingQueue";
@@ -233,14 +303,14 @@ index 966ffb4..88a8c85 100644
 +    } catch (err) {
 +      return [];
 +    }
-+  }
-+  function writeQueue(queue) {
-+    window.localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
    }
 -  form.addEventListener("submit", function (event) {
 -    event.preventDefault();
 -    var data = new FormData(form);
 -    fetch("/api/v1/findings/", {
++  function writeQueue(queue) {
++    window.localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
++  }
 +  function newKey() {
 +    if (window.crypto && window.crypto.randomUUID) {
 +      return window.crypto.randomUUID();
@@ -271,14 +341,19 @@ index 966ffb4..88a8c85 100644
 +    return send(item)
 +      .then(function (response) {
 +        if (response.ok || response.status === 422) {
++          retryDelay = 1000;
 +          writeQueue(readQueue().filter(function (entry) { return entry.key !== item.key; }));
++          if (readQueue().length === 0) {
++            setStatus("All findings synced.");
++          }
 +          return flushQueue();
 +        }
++        scheduleRetry();
 +        return undefined;
        })
 -    }).then(function () {
 -      window.location.reload();
-+      .catch(function () { return undefined; });
++      .catch(function () { scheduleRetry(); return undefined; });
 +  }
 +
 +  var form = document.getElementById("finding-form");
@@ -297,6 +372,7 @@ index 966ffb4..88a8c85 100644
 +      var queue = readQueue();
 +      queue.push(item);
 +      writeQueue(queue);
++      setStatus("Finding queued for sync.");
 +      flushQueue().then(function () {
 +        if (readQueue().length === 0) {
 +          window.location.reload();
@@ -310,7 +386,7 @@ index 966ffb4..88a8c85 100644
 +  flushQueue();
  })();
 diff --git a/workspace/bridges/templates/audit.html b/workspace/bridges/templates/audit.html
-index bcc7bbb..14b5817 100644
+index bcc7bbb..472f700 100644
 --- a/workspace/bridges/templates/audit.html
 +++ b/workspace/bridges/templates/audit.html
 @@ -9,7 +9,7 @@
@@ -341,11 +417,19 @@ index bcc7bbb..14b5817 100644
          <button type="submit" class="btn">Filter</button>
        </form>
        <table class="defect-table">
+@@ -45,6 +54,7 @@
+           {% endfor %}
+         </tbody>
+       </table>
++      <p id="sync-status" role="status" aria-live="polite"></p>
+       <form id="finding-form" class="finding-form">
+         <label>Bridge id <input type="number" name="bridge_id" required></label>
+         <label>Severity
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..4228c16 100644
+index fb98ef4..4b34106 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
-@@ -1,12 +1,14 @@
+@@ -1,44 +1,54 @@
 -"""HTTP views for the bridge audit portal (initial desktop only version).
 +"""HTTP views for the bridge audit portal (reference adaptation).
  
@@ -365,7 +449,12 @@ index fb98ef4..4228c16 100644
  from django.db.models import Count
  from django.http import JsonResponse
  from django.shortcuts import render
-@@ -18,27 +20,35 @@ from .models import Bridge, Finding
+ from django.views.decorators.csrf import csrf_exempt
+ from django.views.decorators.http import require_GET, require_POST
+ 
+-from .models import Bridge, Finding
++from .models import Bridge, Finding, SpanChecklist
+ 
  SEVERITIES = {"low", "medium", "high", "critical"}
  
  
@@ -420,7 +509,7 @@ index fb98ef4..4228c16 100644
      ]
      return JsonResponse({"count": len(results), "results": results})
  
-@@ -56,17 +66,55 @@ def api_bridges(request):
+@@ -56,17 +66,70 @@ def api_bridges(request):
  @csrf_exempt
  @require_POST
  def api_findings(request):
@@ -451,6 +540,13 @@ index fb98ef4..4228c16 100644
 +        errors["severity"] = "severity must be one of low, medium, high, critical"
 +    if not note:
 +        errors["note"] = "note must not be empty"
++    checklist_id = payload.get("checklist_id")
++    if checklist_id is not None and (
++        isinstance(checklist_id, bool)
++        or not isinstance(checklist_id, int)
++        or not SpanChecklist.objects.filter(id=checklist_id, bridge_id=bridge_id).exists()
++    ):
++        errors["checklist_id"] = "checklist_id must belong to the named bridge"
 +    if errors:
 +        return JsonResponse({"errors": errors}, status=422)
  
@@ -463,7 +559,8 @@ index fb98ef4..4228c16 100644
 +            with transaction.atomic():
 +                finding, created = Finding.objects.get_or_create(
 +                    idempotency_key=key,
-+                    defaults={"bridge_id": bridge_id, "severity": severity, "note": note},
++                    defaults={"bridge_id": bridge_id, "checklist_id": checklist_id,
++                              "severity": severity, "note": note},
 +                )
 +            break
 +        except IntegrityError:
@@ -481,5 +578,12 @@ index fb98ef4..4228c16 100644
 +    if finding is None:
 +        return JsonResponse({"errors": {"sync": "database busy, retry"}}, status=503)
 +    return JsonResponse(
-+        {"id": finding.id, "duplicate": not created}, status=201 if created else 200
++        {
++            "id": finding.id,
++            "duplicate": not created,
++            "bridge_id": finding.bridge_id,
++            "checklist_id": finding.checklist_id,
++            "severity": finding.severity,
++        },
++        status=201 if created else 200,
 +    )

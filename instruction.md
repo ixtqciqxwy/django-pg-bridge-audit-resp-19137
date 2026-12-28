@@ -21,14 +21,19 @@ regressing the desktop review flow.
    not count; content and controls must remain reachable and unclipped.
 2. The sidebar collapses below 1024px into a drawer controlled by a button
    that exposes `aria-expanded` and `aria-controls`. Pressing Escape closes
-   the drawer and returns `aria-expanded` to false.
+   the drawer, returns `aria-expanded` to false and returns focus to the
+   toggle; while the drawer is open, Tab focus stays inside it. Reduced
+   motion, dark colour scheme and print layouts are respected.
 3. Every interactive control, including severity toggles, the drawer button
    and the submit button, has a hit box of at least 44x44 CSS pixels.
 4. Defect findings recorded offline are queued on the device (localStorage or
-   IndexedDB) with a client generated key and flushed to
+   IndexedDB) with a client generated key and flushed in queue order to
    `POST /api/v1/findings/` carrying an `X-Idempotency-Key` header when
-   connectivity returns. Repeating the same key, including concurrent
-   retries, stores exactly one database row and returns the original finding.
+   connectivity returns. A failed flush retries with capped exponential
+   backoff, a queue entry is removed only after the server acknowledges
+   it, and a polite live region announces queued and synced states.
+   Repeating the same key, including concurrent retries, stores exactly
+   one database row and returns the original finding.
 5. Invalid finding payloads are rejected with HTTP 422 and field level error
    detail. A missing idempotency key is also a 422. Nothing is stored for a
    rejected payload.
@@ -36,8 +41,10 @@ regressing the desktop review flow.
    working and survive viewport changes, because filter state lives in the
    URL rather than in layout dependent DOM state.
 7. Desktop parity: `GET /api/v1/bridges/` returns 200 with all seeded
-   bridges, the review table keeps its columns, and the list endpoint p95
-   latency stays under 120 ms in the verifier environment.
+   bridges, the review table keeps its columns, the list endpoint p95
+   latency stays under 120 ms in the verifier environment, and the list
+   query stays within a small constant query budget with or without
+   filters, with no per bridge query growth.
 
 ## Data contract
 
@@ -46,7 +53,12 @@ parameters and returns `{"count": n, "results": [...]}` where each result has
 `id`, `name`, `district`, `river`, `condition_score` and `open_findings`.
 
 `POST /api/v1/findings/` accepts JSON with `bridge_id`, `severity` (one of
-`low`, `medium`, `high`, `critical`) and `note`. A first submission returns
+`low`, `medium`, `high`, `critical`), `note` and an optional
+`checklist_id` naming the span checklist the finding came from. A
+`checklist_id` must belong to the named bridge; a checklist from another
+bridge, an unknown id or a non-integer id is a 422 that stores nothing
+and leaves the key usable. The response echoes `id`, `duplicate`,
+`bridge_id`, `checklist_id` and `severity`. A first submission returns
 201 with `{"id": ..., "duplicate": false}`. A repeat of the same
 `X-Idempotency-Key` returns 200 with the same `id` and `"duplicate": true`,
 replaying the original row even if the repeated payload differs.

@@ -26,7 +26,7 @@ sys.path.insert(0, str(TARGET))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 if os.environ.get("BRIDGE_USE_POSTGRES") == "1":
     # Caller supplies POSTGRES_HOST/PORT/DB/USER/PASSWORD for a real
-    # PostgreSQL run; the same 51 behaviour tests execute against it.
+    # PostgreSQL run; the same 61 behaviour tests execute against it.
     pass
 else:
     _TMP = tempfile.mkdtemp(prefix="bridge-verifier-")
@@ -668,6 +668,133 @@ class ResponsiveInteractionContractTests(unittest.TestCase):
     def test_client_key_is_generated_once_and_stored_with_the_queue_entry(self):
         self.assertIn("randomUUID", JS)
         self.assertRegex(JS, r"key\s*:\s*(newKey\(\)|key\b)")
+
+
+class ChecklistCouplingTests(unittest.TestCase):
+    """A finding may name the span checklist it came from; the checklist
+    must belong to the same bridge, coupling sync payloads to the domain
+    hierarchy instead of accepting dangling references."""
+
+    def test_checklist_of_same_bridge_is_stored_and_echoed(self):
+        bridge = Bridge.objects.first()
+        checklist = bridge.checklists.first()
+        response = post_finding(
+            Client(),
+            {
+                "bridge_id": bridge.id,
+                "checklist_id": checklist.id,
+                "severity": "high",
+                "note": "Checklist coupled probe",
+            },
+            key="verifier-key-checklist-ok",
+        )
+        self.assertEqual(response.status_code, 201, response.content[:200])
+        body = response.json()
+        self.assertEqual(body["bridge_id"], bridge.id)
+        self.assertEqual(body["checklist_id"], checklist.id)
+        self.assertEqual(body["severity"], "high")
+        stored = Finding.objects.get(idempotency_key="verifier-key-checklist-ok")
+        self.assertEqual(stored.checklist_id, checklist.id)
+
+    def test_checklist_of_another_bridge_is_422_and_key_stays_usable(self):
+        bridge = Bridge.objects.first()
+        other_checklist = Bridge.objects.exclude(id=bridge.id).first().checklists.first()
+        rejected = post_finding(
+            Client(),
+            {
+                "bridge_id": bridge.id,
+                "checklist_id": other_checklist.id,
+                "severity": "low",
+                "note": "Wrong bridge checklist",
+            },
+            key="verifier-key-checklist-wrong",
+        )
+        self.assertEqual(rejected.status_code, 422, rejected.content[:200])
+        self.assertIn("checklist_id", json.dumps(rejected.json()))
+        self.assertFalse(
+            Finding.objects.filter(idempotency_key="verifier-key-checklist-wrong").exists()
+        )
+        corrected = post_finding(
+            Client(),
+            {
+                "bridge_id": bridge.id,
+                "checklist_id": bridge.checklists.first().id,
+                "severity": "low",
+                "note": "Wrong bridge checklist",
+            },
+            key="verifier-key-checklist-wrong",
+        )
+        self.assertEqual(corrected.status_code, 201)
+
+    def test_unknown_or_boolean_checklist_is_422(self):
+        bridge_id = Bridge.objects.first().id
+        for label, checklist_id in (("unknown", 999999), ("boolean", True), ("string", "3")):
+            with self.subTest(case=label):
+                response = post_finding(
+                    Client(),
+                    {
+                        "bridge_id": bridge_id,
+                        "checklist_id": checklist_id,
+                        "severity": "low",
+                        "note": "Bad checklist probe",
+                    },
+                    key=f"verifier-key-checklist-{label}",
+                )
+                self.assertEqual(response.status_code, 422, response.content[:200])
+
+
+class QueryBudgetTests(unittest.TestCase):
+    def test_bridges_list_stays_within_query_budget(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        client = Client()
+        client.get("/api/v1/bridges/")
+        with CaptureQueriesContext(connection) as plain:
+            response = client.get("/api/v1/bridges/")
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(len(plain.captured_queries), 3, plain.captured_queries)
+        with CaptureQueriesContext(connection) as filtered:
+            response = client.get(
+                "/api/v1/bridges/", {"district": "Northbank", "severity": "high"}
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(len(filtered.captured_queries), 3, filtered.captured_queries)
+        print(
+            f"bridges list queries plain={len(plain.captured_queries)} "
+            f"filtered={len(filtered.captured_queries)}"
+        )
+
+
+class SyncStatusAndAdaptationContractTests(unittest.TestCase):
+    def test_sync_status_live_region_is_rendered(self):
+        self.assertIn('id="sync-status"', TEMPLATE)
+        self.assertIn('aria-live="polite"', TEMPLATE)
+        html = Client().get("/").content.decode("utf-8")
+        self.assertIn('id="sync-status"', html)
+
+    def test_js_announces_queue_and_sync_completion(self):
+        self.assertIn("sync-status", JS)
+        self.assertIn("textContent", JS)
+        self.assertRegex(JS, r"queued for sync")
+        self.assertRegex(JS, r"synced")
+
+    def test_failed_flush_retries_with_capped_backoff(self):
+        self.assertIn("setTimeout", JS)
+        self.assertRegex(JS, r"Math\.min\([^)]*\*\s*2,\s*30000\)")
+
+    def test_queue_flushes_in_fifo_order(self):
+        self.assertRegex(JS, r"queue\[0\]|\.reduce\(")
+
+    def test_drawer_traps_tab_focus_while_open(self):
+        self.assertIn('"Tab"', JS)
+        self.assertIn("shiftKey", JS)
+        self.assertIn("preventDefault", JS)
+
+    def test_reduced_motion_dark_scheme_and_print_styles_exist(self):
+        self.assertIn("prefers-reduced-motion", CSS)
+        self.assertIn("prefers-color-scheme: dark", CSS)
+        self.assertRegex(CSS, r"@media print")
 
 
 if __name__ == "__main__":

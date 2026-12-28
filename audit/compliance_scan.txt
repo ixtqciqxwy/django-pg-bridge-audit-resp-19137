@@ -1,4 +1,4 @@
-compliance scan 2026-12-28T17:44:40Z
+compliance scan 2026-12-28T17:47:46Z
 pinned runtime requirements:
 django==5.1.4
 gunicorn==23.0.0
