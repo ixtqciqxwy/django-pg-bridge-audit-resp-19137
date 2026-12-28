@@ -392,10 +392,10 @@ index bcc7bbb..ff69915 100644
            {% endfor %}
          </tbody>
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..d3fba39 100644
+index fb98ef4..ae4671c 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
-@@ -1,13 +1,15 @@
+@@ -1,13 +1,16 @@
 -"""HTTP views for the bridge audit portal (initial desktop only version).
 +"""Alternate adaptation views.
  
@@ -413,11 +413,12 @@ index fb98ef4..d3fba39 100644
  
 -from django.db.models import Count
 +from django.db import IntegrityError, OperationalError, transaction
-+from django.db.models import Count, Q
++from django.db.models import Count, IntegerField, OuterRef, Q, Subquery, Value
++from django.db.models.functions import Coalesce
  from django.http import JsonResponse
  from django.shortcuts import render
  from django.views.decorators.csrf import csrf_exempt
-@@ -15,58 +17,102 @@ from django.views.decorators.http import require_GET, require_POST
+@@ -15,58 +18,114 @@ from django.views.decorators.http import require_GET, require_POST
  
  from .models import Bridge, Finding
  
@@ -433,9 +434,19 @@ index fb98ef4..d3fba39 100644
 +        condition &= Q(district=district)
 +    if severity in ALLOWED_SEVERITIES:
 +        condition &= Q(findings__severity=severity)
++    totals = (
++        Finding.objects.filter(bridge=OuterRef("pk"))
++        .values("bridge")
++        .annotate(n=Count("id"))
++        .values("n")
++    )
 +    return (
 +        Bridge.objects.filter(condition)
-+        .annotate(open_findings=Count("findings", distinct=True))
++        .annotate(
++            open_findings=Coalesce(
++                Subquery(totals, output_field=IntegerField()), Value(0)
++            )
++        )
 +        .distinct()
 +        .order_by("id")
 +    )
@@ -496,8 +507,10 @@ index fb98ef4..d3fba39 100644
 +    problems = {}
 +    if not key:
 +        problems["idempotency_key"] = "header X-Idempotency-Key is missing"
++    elif len(key) > 80:
++        problems["idempotency_key"] = "header X-Idempotency-Key exceeds 80 characters"
 +    bridge_id = payload.get("bridge_id")
-+    if not isinstance(bridge_id, int) or not Bridge.objects.filter(pk=bridge_id).exists():
++    if isinstance(bridge_id, bool) or not isinstance(bridge_id, int) or not Bridge.objects.filter(pk=bridge_id).exists():
 +        problems["bridge_id"] = "unknown bridge"
 +    if payload.get("severity") not in ALLOWED_SEVERITIES:
 +        problems["severity"] = "severity outside the allowed set"
@@ -510,7 +523,7 @@ index fb98ef4..d3fba39 100644
  @csrf_exempt
  @require_POST
  def api_findings(request):
-+    key = (request.headers.get("X-Idempotency-Key") or "").strip()[:80]
++    key = (request.headers.get("X-Idempotency-Key") or "").strip()
      try:
          payload = json.loads(request.body.decode("utf-8") or "{}")
 +        if not isinstance(payload, dict):

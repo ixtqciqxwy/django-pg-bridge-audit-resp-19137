@@ -45,14 +45,22 @@ TEMPLATES = [
 ]
 
 if os.environ.get("POSTGRES_HOST"):
+    _pg_host = os.environ["POSTGRES_HOST"]
+    _pg_port = os.environ.get("POSTGRES_PORT", "5432")
+    _pg_options = {}
+    if _pg_host.startswith("/"):
+        # Unix socket directory, used by the live PostgreSQL check.
+        _pg_options["unix_sock"] = f"{_pg_host}/.s.PGSQL.{_pg_port}"
+        _pg_host, _pg_port = "", ""
     DATABASES = {
         "default": {
             "ENGINE": "django_pg8000",
             "NAME": os.environ.get("POSTGRES_DB", "bridge_audit"),
             "USER": os.environ.get("POSTGRES_USER", "bridge_audit"),
             "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-            "HOST": os.environ["POSTGRES_HOST"],
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "HOST": _pg_host,
+            "PORT": _pg_port,
+            "OPTIONS": _pg_options,
         }
     }
 else:

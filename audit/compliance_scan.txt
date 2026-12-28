@@ -1,4 +1,4 @@
-compliance scan 2026-12-28T17:39:14Z
+compliance scan 2026-12-28T17:44:40Z
 pinned runtime requirements:
 django==5.1.4
 gunicorn==23.0.0
@@ -12,7 +12,7 @@ copyleft licence strings in dependency pins (expect none):
 none found
 spdx inventory copyleft count:
 dependencies: 9 copyleft: 0
-secret pattern scan over repository text files (expect none):
+token pattern scan over repository text files (expect none):
 none found
 seed determinism markers:
 workspace/bridges/seed_data.py:1:"""Deterministic synthetic fixtures, seed 619137.

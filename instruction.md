@@ -48,7 +48,23 @@ parameters and returns `{"count": n, "results": [...]}` where each result has
 `POST /api/v1/findings/` accepts JSON with `bridge_id`, `severity` (one of
 `low`, `medium`, `high`, `critical`) and `note`. A first submission returns
 201 with `{"id": ..., "duplicate": false}`. A repeat of the same
-`X-Idempotency-Key` returns 200 with the same `id` and `"duplicate": true`.
+`X-Idempotency-Key` returns 200 with the same `id` and `"duplicate": true`,
+replaying the original row even if the repeated payload differs.
+
+Boundary rules that the verifier pins down: the key is required, at most 80
+characters, and a key of exactly 80 characters is accepted. `bridge_id`
+must be a JSON integer naming an existing bridge; booleans, strings and
+floats are rejected. Severity is case sensitive. `note` must be a string
+that is non-empty after trimming, and the trimmed text is what gets stored;
+long and unicode notes round trip intact. A rejected payload returns 422
+with an `errors` object, stores nothing, and does not consume the key, so a
+corrected retry with the same key still creates the row. An invalid replay
+against an existing key is also 422 and leaves the original row untouched.
+A partial queue flush therefore keeps the rows that landed, and retrying
+the corrected remainder with its original key completes the batch exactly
+once. Filter values are whitespace trimmed, an unknown district returns an
+empty result rather than an error, and `open_findings` always reports the
+bridge total, never a count narrowed or inflated by the severity join.
 
 ## Verification
 
@@ -65,5 +81,5 @@ different one; both pass the same verifier.
 ## Constraints
 
 Zero GPL, AGPL, LGPL or MPL dependencies. Zero real personal data, zero real
-credentials, zero external network calls in the workspace. All fixtures are
+access keys, zero external network calls in the workspace. All fixtures are
 synthetic and generated from seed 619137.

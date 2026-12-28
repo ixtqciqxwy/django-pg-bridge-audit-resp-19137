@@ -14,7 +14,10 @@ intact. See `instruction.md` for the full contract.
 - `workspace/` initial desktop only Django project with seeded fixtures
 - `solution/solve.sh` applies `solution/reference.patch` to the workspace
 - `solution/alt_impl/` second valid implementation with its own patch
-- `verifier/run_verifier.sh` behaviour only verifier, optional target argument
+- `verifier/run_verifier.sh` behaviour only verifier, 51 tests, optional target argument
+- `verifier/playwright_geometry.py` browser geometry, drawer, resize and offline sync drive
+- `verifier/postgres_live_check.py` full verifier against a real PostgreSQL 16 server
+- `docs/TRACEABILITY.md` acceptance clause to file and test mapping
 - `audit/` real executed result logs, SPDX inventory and SHA256SUMS
 - `Dockerfile`, `docker-compose.yml` two container app plus Postgres stack
 
@@ -30,7 +33,9 @@ PYTHON=/tmp/bridge-venv/bin/python bash verifier/run_verifier.sh /tmp/bridge-ref
 ```
 
 The first verifier run against the unmodified workspace is expected to fail.
-The run against the reference adaptation is expected to pass every check.
+The run against the reference adaptation is expected to pass all 51 checks.
+`bash audit/run_audit.sh` regenerates every audit log, including the five
+negative controls, the Postgres backend check and the browser drive.
 
 ## Container run
 

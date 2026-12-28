@@ -342,7 +342,7 @@ index bcc7bbb..14b5817 100644
        </form>
        <table class="defect-table">
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..39433a2 100644
+index fb98ef4..4228c16 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
 @@ -1,12 +1,14 @@
@@ -445,7 +445,7 @@ index fb98ef4..39433a2 100644
 -    if severity not in SEVERITIES or not note or not Bridge.objects.filter(id=bridge_id).exists():
 -        return JsonResponse({"error": "invalid finding"}, status=400)
 +    note = (payload.get("note") or "").strip() if isinstance(payload.get("note"), str) else ""
-+    if not isinstance(bridge_id, int) or not Bridge.objects.filter(id=bridge_id).exists():
++    if isinstance(bridge_id, bool) or not isinstance(bridge_id, int) or not Bridge.objects.filter(id=bridge_id).exists():
 +        errors["bridge_id"] = "bridge_id must reference an existing bridge"
 +    if severity not in SEVERITIES:
 +        errors["severity"] = "severity must be one of low, medium, high, critical"

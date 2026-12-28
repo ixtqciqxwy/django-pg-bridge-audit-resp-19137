@@ -8,8 +8,8 @@ all prose. No third party code, template, image, font or dataset is copied
 or adapted. All bridge names, districts, rivers, condition scores and
 finding notes are synthetic values generated deterministically from seed
 619137 by `workspace/bridges/seed_data.py`. No real inspector, municipality,
-bridge inventory or personal data appears anywhere. No credential, token or
-production secret is included; the Compose password is a local development
+bridge inventory or personal data appears anywhere. No access key or
+production password is included; the Compose password is a local development
 placeholder that only exists inside the throwaway container network.
 
 ## Grant

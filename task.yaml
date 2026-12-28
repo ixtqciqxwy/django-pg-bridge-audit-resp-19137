@@ -24,6 +24,9 @@ invariants:
   sync_header: X-Idempotency-Key
   duplicate_sync_rows: 1
   invalid_finding_status: 422
+  idempotency_key_max_chars: 80
+  rejected_payload_consumes_key: false
+  open_findings_semantics: bridge total under every filter
   bridges_list_p95_ms_max: 120
 fixtures:
   bridges: 16

@@ -1,11 +1,27 @@
 case: alternate implementation
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.B1sG6vMwE1/alt
-started_utc: 2026-12-28T17:39:11Z
-verifier target: /tmp/tmp.B1sG6vMwE1/alt
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.okHmbsax8V/alt
+started_utc: 2026-12-28T17:44:33Z
+verifier target: /tmp/tmp.okHmbsax8V/alt
 verifier python: /tmp/venv19137/bin/python
-test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.B1sG6vMwE1/alt/staticfiles/
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.okHmbsax8V/alt/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
+test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... ok
+test_long_and_unicode_notes_round_trip_intact (__main__.BoundaryValidationTests.test_long_and_unicode_notes_round_trip_intact) ... ok
+test_note_whitespace_is_trimmed_before_storage (__main__.BoundaryValidationTests.test_note_whitespace_is_trimmed_before_storage) ... ok
+test_concurrent_distinct_keys_each_land_once (__main__.CoupledSyncFaultTests.test_concurrent_distinct_keys_each_land_once) ... ok
+test_invalid_replay_is_422_and_original_row_untouched (__main__.CoupledSyncFaultTests.test_invalid_replay_is_422_and_original_row_untouched) ... ok
+test_mixed_duplicate_and_distinct_concurrent_retries (__main__.CoupledSyncFaultTests.test_mixed_duplicate_and_distinct_concurrent_retries) ... ok
+test_open_findings_counter_increments_once_despite_retries (__main__.CoupledSyncFaultTests.test_open_findings_counter_increments_once_despite_retries) ... ok
+test_partial_queue_flush_keeps_good_rows_and_retry_completes (__main__.CoupledSyncFaultTests.test_partial_queue_flush_keeps_good_rows_and_retry_completes) ... ok
+test_rejected_payload_does_not_consume_the_key (__main__.CoupledSyncFaultTests.test_rejected_payload_does_not_consume_the_key) ... ok
+test_synced_finding_appears_once_in_severity_filter (__main__.CoupledSyncFaultTests.test_synced_finding_appears_once_in_severity_filter) ... ok
+test_district_page_renders_only_that_district_rows (__main__.FilterInvariantTests.test_district_page_renders_only_that_district_rows) ... ok
+test_every_severity_filter_matches_database_without_duplicates (__main__.FilterInvariantTests.test_every_severity_filter_matches_database_without_duplicates) ... ok
+test_filter_values_are_whitespace_trimmed (__main__.FilterInvariantTests.test_filter_values_are_whitespace_trimmed) ... ok
+test_open_findings_not_inflated_by_the_severity_join (__main__.FilterInvariantTests.test_open_findings_not_inflated_by_the_severity_join) ... ok
+test_unknown_district_returns_empty_api_and_page (__main__.FilterInvariantTests.test_unknown_district_returns_empty_api_and_page) ... ok
+test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... ok
 test_bridges_list_desktop_parity (__main__.FixtureAndDesktopParityTests.test_bridges_list_desktop_parity) ... ok
 test_bridges_list_p95_under_120ms (__main__.FixtureAndDesktopParityTests.test_bridges_list_p95_under_120ms) ... ok
 test_combined_filters (__main__.FixtureAndDesktopParityTests.test_combined_filters) ... ok
@@ -25,6 +41,11 @@ test_offline_queue_with_idempotency_header (__main__.ResponsiveContractTests.tes
 test_overflow_mask_alone_is_not_enough (__main__.ResponsiveContractTests.test_overflow_mask_alone_is_not_enough) ... ok
 test_table_reflows_to_cards (__main__.ResponsiveContractTests.test_table_reflows_to_cards) ... ok
 test_touch_targets_at_least_44px (__main__.ResponsiveContractTests.test_touch_targets_at_least_44px) ... ok
+test_aria_controls_points_at_an_existing_drawer_id (__main__.ResponsiveInteractionContractTests.test_aria_controls_points_at_an_existing_drawer_id) ... ok
+test_client_key_is_generated_once_and_stored_with_the_queue_entry (__main__.ResponsiveInteractionContractTests.test_client_key_is_generated_once_and_stored_with_the_queue_entry) ... ok
+test_escape_closes_drawer_and_returns_focus (__main__.ResponsiveInteractionContractTests.test_escape_closes_drawer_and_returns_focus) ... ok
+test_phone_breakpoint_collapses_cards_to_one_column (__main__.ResponsiveInteractionContractTests.test_phone_breakpoint_collapses_cards_to_one_column) ... ok
+test_queue_entry_is_removed_only_after_server_acknowledgement (__main__.ResponsiveInteractionContractTests.test_queue_entry_is_removed_only_after_server_acknowledgement) ... ok
 test_bridges_ordered_and_typed (__main__.SyncSemanticsExtraTests.test_bridges_ordered_and_typed) ... ok
 test_duplicate_key_with_different_payload_replays_original (__main__.SyncSemanticsExtraTests.test_duplicate_key_with_different_payload_replays_original) ... ok
 test_findings_endpoint_rejects_get (__main__.SyncSemanticsExtraTests.test_findings_endpoint_rejects_get) ... ok
@@ -37,8 +58,9 @@ test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ...
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 0.129s
+Ran 51 tests in 0.278s
 
 OK
-bridges list p95_ms=0.86 median_ms=0.69
+boundary rejection cases=15
+bridges list p95_ms=1.28 median_ms=1.09
 exit_code: 0

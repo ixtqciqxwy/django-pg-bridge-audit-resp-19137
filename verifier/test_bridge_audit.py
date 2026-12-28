@@ -24,9 +24,14 @@ from pathlib import Path
 TARGET = Path(os.environ.get("TARGET_WORKSPACE", "workspace")).resolve()
 sys.path.insert(0, str(TARGET))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
-_TMP = tempfile.mkdtemp(prefix="bridge-verifier-")
-os.environ["BRIDGE_SQLITE_PATH"] = str(Path(_TMP) / "verifier.sqlite3")
-os.environ.pop("POSTGRES_HOST", None)
+if os.environ.get("BRIDGE_USE_POSTGRES") == "1":
+    # Caller supplies POSTGRES_HOST/PORT/DB/USER/PASSWORD for a real
+    # PostgreSQL run; the same 51 behaviour tests execute against it.
+    pass
+else:
+    _TMP = tempfile.mkdtemp(prefix="bridge-verifier-")
+    os.environ["BRIDGE_SQLITE_PATH"] = str(Path(_TMP) / "verifier.sqlite3")
+    os.environ.pop("POSTGRES_HOST", None)
 
 import django  # noqa: E402
 
@@ -340,6 +345,329 @@ class SyncSemanticsExtraTests(unittest.TestCase):
 
     def test_findings_endpoint_rejects_get(self):
         self.assertEqual(Client().get("/api/v1/findings/").status_code, 405)
+
+
+class CoupledSyncFaultTests(unittest.TestCase):
+    """Fault coupling between the offline queue, the unique key column,
+    validation order and the read side filters and counters."""
+
+    def test_concurrent_distinct_keys_each_land_once(self):
+        bridge_id = Bridge.objects.first().id
+        keys = [f"verifier-distinct-{index}" for index in range(8)]
+
+        def attempt(key):
+            response = post_finding(
+                Client(),
+                {"bridge_id": bridge_id, "severity": "low", "note": f"Distinct {key}"},
+                key=key,
+            )
+            return response.status_code, response.json().get("id")
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(attempt, keys))
+        self.assertTrue(all(code == 201 for code, _ in results), results)
+        self.assertEqual(len({row_id for _, row_id in results}), 8, results)
+        stored = set(
+            Finding.objects.filter(idempotency_key__in=keys).values_list(
+                "idempotency_key", flat=True
+            )
+        )
+        self.assertEqual(stored, set(keys))
+
+    def test_mixed_duplicate_and_distinct_concurrent_retries(self):
+        bridge_id = Bridge.objects.first().id
+        jobs = [("verifier-mixed-shared", "Shared retry")] * 6 + [
+            (f"verifier-mixed-solo-{index}", f"Solo {index}") for index in range(4)
+        ]
+
+        def attempt(job):
+            key, note = job
+            response = post_finding(
+                Client(),
+                {"bridge_id": bridge_id, "severity": "high", "note": note},
+                key=key,
+            )
+            return key, response.status_code, response.json().get("id")
+
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            results = list(pool.map(attempt, jobs))
+        self.assertTrue(all(code in (200, 201) for _, code, _ in results), results)
+        shared_ids = {row_id for key, _, row_id in results if key == "verifier-mixed-shared"}
+        self.assertEqual(len(shared_ids), 1, results)
+        self.assertEqual(
+            Finding.objects.filter(idempotency_key__startswith="verifier-mixed-").count(), 5
+        )
+
+    def test_rejected_payload_does_not_consume_the_key(self):
+        client = Client()
+        bridge_id = Bridge.objects.first().id
+        rejected = post_finding(
+            client,
+            {"bridge_id": bridge_id, "severity": "urgent", "note": "Fix me later"},
+            key="verifier-key-reusable",
+        )
+        self.assertEqual(rejected.status_code, 422)
+        self.assertFalse(
+            Finding.objects.filter(idempotency_key="verifier-key-reusable").exists()
+        )
+        corrected = post_finding(
+            client,
+            {"bridge_id": bridge_id, "severity": "medium", "note": "Fix me later"},
+            key="verifier-key-reusable",
+        )
+        self.assertEqual(corrected.status_code, 201)
+        self.assertFalse(corrected.json()["duplicate"])
+
+    def test_invalid_replay_is_422_and_original_row_untouched(self):
+        client = Client()
+        bridge_id = Bridge.objects.first().id
+        first = post_finding(
+            client,
+            {"bridge_id": bridge_id, "severity": "critical", "note": "Keep this row"},
+            key="verifier-key-guarded",
+        )
+        self.assertEqual(first.status_code, 201)
+        invalid = post_finding(
+            client,
+            {"bridge_id": 999999, "severity": "low", "note": "Overwrite attempt"},
+            key="verifier-key-guarded",
+        )
+        self.assertEqual(invalid.status_code, 422)
+        stored = Finding.objects.get(idempotency_key="verifier-key-guarded")
+        self.assertEqual(stored.note, "Keep this row")
+        self.assertEqual(stored.severity, "critical")
+        replay = post_finding(
+            client,
+            {"bridge_id": bridge_id, "severity": "critical", "note": "Keep this row"},
+            key="verifier-key-guarded",
+        )
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json()["id"], first.json()["id"])
+
+    def test_partial_queue_flush_keeps_good_rows_and_retry_completes(self):
+        client = Client()
+        bridge_id = Bridge.objects.first().id
+        queue = [
+            ("verifier-flush-a", {"bridge_id": bridge_id, "severity": "low", "note": "Flush A"}),
+            ("verifier-flush-b", {"bridge_id": bridge_id, "severity": "bogus", "note": "Flush B"}),
+            ("verifier-flush-c", {"bridge_id": bridge_id, "severity": "high", "note": "Flush C"}),
+        ]
+        codes = [post_finding(client, payload, key=key).status_code for key, payload in queue]
+        self.assertEqual(codes, [201, 422, 201])
+        self.assertEqual(
+            Finding.objects.filter(idempotency_key__startswith="verifier-flush-").count(), 2
+        )
+        retry = post_finding(
+            client,
+            {"bridge_id": bridge_id, "severity": "medium", "note": "Flush B"},
+            key="verifier-flush-b",
+        )
+        self.assertEqual(retry.status_code, 201)
+        self.assertEqual(
+            Finding.objects.filter(idempotency_key__startswith="verifier-flush-").count(), 3
+        )
+
+    def test_open_findings_counter_increments_once_despite_retries(self):
+        client = Client()
+        bridge_id = Bridge.objects.first().id
+
+        def open_count():
+            body = client.get("/api/v1/bridges/").json()
+            return next(row["open_findings"] for row in body["results"] if row["id"] == bridge_id)
+
+        before = open_count()
+        payload = {"bridge_id": bridge_id, "severity": "low", "note": "Counter probe"}
+        codes = [
+            post_finding(client, payload, key="verifier-key-counter").status_code
+            for _ in range(4)
+        ]
+        self.assertEqual(codes, [201, 200, 200, 200])
+        self.assertEqual(open_count(), before + 1)
+
+    def test_synced_finding_appears_once_in_severity_filter(self):
+        client = Client()
+        bridge = None
+        severity = None
+        for candidate in Bridge.objects.order_by("id"):
+            present = set(candidate.findings.values_list("severity", flat=True))
+            missing = [s for s in ("low", "medium", "high", "critical") if s not in present]
+            if missing:
+                bridge, severity = candidate, missing[0]
+                break
+        self.assertIsNotNone(bridge, "seed data leaves no bridge missing a severity")
+        before_ids = [
+            row["id"]
+            for row in client.get("/api/v1/bridges/", {"severity": severity}).json()["results"]
+        ]
+        self.assertNotIn(bridge.id, before_ids)
+        payload = {"bridge_id": bridge.id, "severity": severity, "note": "Filter coupling probe"}
+        self.assertEqual(
+            post_finding(client, payload, key="verifier-key-filter-coupling").status_code, 201
+        )
+        self.assertEqual(
+            post_finding(client, payload, key="verifier-key-filter-coupling").status_code, 200
+        )
+        after_ids = [
+            row["id"]
+            for row in client.get("/api/v1/bridges/", {"severity": severity}).json()["results"]
+        ]
+        self.assertEqual(after_ids.count(bridge.id), 1)
+        self.assertEqual(len(after_ids), len(before_ids) + 1)
+
+
+class BoundaryValidationTests(unittest.TestCase):
+    def test_boundary_payload_matrix_is_422_and_stores_nothing(self):
+        client = Client()
+        bridge_id = Bridge.objects.first().id
+        valid = {"bridge_id": bridge_id, "severity": "low", "note": "Boundary probe"}
+        cases = [
+            ("boolean bridge_id", {**valid, "bridge_id": True}, "verifier-bound-bool"),
+            ("string bridge_id", {**valid, "bridge_id": str(bridge_id)}, "verifier-bound-str"),
+            ("float bridge_id", {**valid, "bridge_id": bridge_id + 0.5}, "verifier-bound-float"),
+            ("null bridge_id", {**valid, "bridge_id": None}, "verifier-bound-null-bridge"),
+            ("missing bridge_id", {"severity": "low", "note": "x"}, "verifier-bound-no-bridge"),
+            ("uppercase severity", {**valid, "severity": "HIGH"}, "verifier-bound-case"),
+            ("null severity", {**valid, "severity": None}, "verifier-bound-null-sev"),
+            ("numeric note", {**valid, "note": 123}, "verifier-bound-note-num"),
+            ("null note", {**valid, "note": None}, "verifier-bound-note-null"),
+            ("empty object", {}, "verifier-bound-empty"),
+            ("overlong key", valid, "k" * 81),
+            ("whitespace key", valid, "   "),
+        ]
+        before = Finding.objects.count()
+        for label, payload, key in cases:
+            with self.subTest(case=label):
+                response = post_finding(client, payload, key=key)
+                self.assertEqual(response.status_code, 422, response.content[:200])
+                self.assertIn("errors", response.json())
+                self.assertEqual(Finding.objects.count(), before)
+        raw_cases = [
+            ("json array body", "[1, 2, 3]"),
+            ("empty body", ""),
+            ("json string body", '"finding"'),
+        ]
+        for label, raw in raw_cases:
+            with self.subTest(case=label):
+                response = client.post(
+                    "/api/v1/findings/",
+                    data=raw,
+                    content_type="application/json",
+                    HTTP_X_IDEMPOTENCY_KEY="verifier-bound-raw",
+                )
+                self.assertEqual(response.status_code, 422, response.content[:200])
+                self.assertEqual(Finding.objects.count(), before)
+        print(f"boundary rejection cases={len(cases) + len(raw_cases)}")
+
+    def test_key_at_80_character_limit_is_accepted_and_replays(self):
+        client = Client()
+        bridge_id = Bridge.objects.first().id
+        key = "k" * 80
+        payload = {"bridge_id": bridge_id, "severity": "low", "note": "Limit key probe"}
+        first = post_finding(client, payload, key=key)
+        self.assertEqual(first.status_code, 201, first.content[:200])
+        replay = post_finding(client, payload, key=key)
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json()["id"], first.json()["id"])
+        self.assertEqual(Finding.objects.filter(idempotency_key=key).count(), 1)
+
+    def test_note_whitespace_is_trimmed_before_storage(self):
+        bridge_id = Bridge.objects.first().id
+        response = post_finding(
+            Client(),
+            {"bridge_id": bridge_id, "severity": "low", "note": "  padded field note  "},
+            key="verifier-key-trimmed-note",
+        )
+        self.assertEqual(response.status_code, 201)
+        stored = Finding.objects.get(idempotency_key="verifier-key-trimmed-note")
+        self.assertEqual(stored.note, "padded field note")
+
+    def test_long_and_unicode_notes_round_trip_intact(self):
+        bridge_id = Bridge.objects.first().id
+        long_note = "桥面铺装裂缝复查 " + ("detail " * 300)
+        response = post_finding(
+            Client(),
+            {"bridge_id": bridge_id, "severity": "medium", "note": long_note.strip()},
+            key="verifier-key-long-note",
+        )
+        self.assertEqual(response.status_code, 201, response.content[:200])
+        stored = Finding.objects.get(idempotency_key="verifier-key-long-note")
+        self.assertEqual(stored.note, long_note.strip())
+        self.assertGreater(len(stored.note), 2000)
+
+
+class FilterInvariantTests(unittest.TestCase):
+    def test_every_severity_filter_matches_database_without_duplicates(self):
+        client = Client()
+        for severity in ("low", "medium", "high", "critical"):
+            with self.subTest(severity=severity):
+                expected_ids = list(
+                    Bridge.objects.filter(findings__severity=severity)
+                    .distinct()
+                    .order_by("id")
+                    .values_list("id", flat=True)
+                )
+                body = client.get("/api/v1/bridges/", {"severity": severity}).json()
+                self.assertEqual([row["id"] for row in body["results"]], expected_ids)
+                self.assertEqual(body["count"], len(expected_ids))
+
+    def test_open_findings_not_inflated_by_the_severity_join(self):
+        body = Client().get("/api/v1/bridges/", {"severity": "critical"}).json()
+        self.assertGreater(body["count"], 0)
+        for row in body["results"]:
+            actual = Finding.objects.filter(bridge_id=row["id"]).count()
+            self.assertEqual(row["open_findings"], actual, row)
+
+    def test_filter_values_are_whitespace_trimmed(self):
+        body = Client().get(
+            "/api/v1/bridges/", {"district": "  Northbank  ", "severity": " high "}
+        ).json()
+        expected = (
+            Bridge.objects.filter(district="Northbank", findings__severity="high")
+            .distinct()
+            .count()
+        )
+        self.assertEqual(body["count"], expected)
+        self.assertTrue(all(row["district"] == "Northbank" for row in body["results"]))
+
+    def test_unknown_district_returns_empty_api_and_page(self):
+        body = Client().get("/api/v1/bridges/", {"district": "Nowhere"}).json()
+        self.assertEqual(body, {"count": 0, "results": []})
+        page = Client().get("/", {"district": "Nowhere"})
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.content.decode("utf-8").count("severity-toggle"), 0)
+
+    def test_district_page_renders_only_that_district_rows(self):
+        html = Client().get("/", {"district": "Northbank"}).content.decode("utf-8")
+        self.assertIn('value="Northbank"', html)
+        self.assertEqual(html.count("severity-toggle"), 4)
+
+
+class ResponsiveInteractionContractTests(unittest.TestCase):
+    def test_aria_controls_points_at_an_existing_drawer_id(self):
+        match = re.search(r'aria-controls="([^"]+)"', TEMPLATE)
+        self.assertIsNotNone(match, "aria-controls attribute missing")
+        self.assertIn(f'id="{match.group(1)}"', TEMPLATE)
+
+    def test_escape_closes_drawer_and_returns_focus(self):
+        self.assertIn("Escape", JS)
+        self.assertRegex(JS, r"\.focus\(\)")
+
+    def test_queue_entry_is_removed_only_after_server_acknowledgement(self):
+        self.assertIn("response.ok", JS)
+        self.assertIn("422", JS)
+        self.assertRegex(
+            JS,
+            r"entry\.key !== item\.key|dequeue\(item\.key\)|delete\(key\)",
+        )
+
+    def test_phone_breakpoint_collapses_cards_to_one_column(self):
+        self.assertRegex(
+            CSS, r"grid-template-columns\s*:\s*(1fr|minmax\(\s*0\s*,\s*1fr\s*\))\s*;"
+        )
+
+    def test_client_key_is_generated_once_and_stored_with_the_queue_entry(self):
+        self.assertIn("randomUUID", JS)
+        self.assertRegex(JS, r"key\s*:\s*(newKey\(\)|key\b)")
 
 
 if __name__ == "__main__":
