@@ -7,3 +7,4 @@ staticfiles/
 venv/
 node_modules/
 .DS_Store
+.ruff_cache/

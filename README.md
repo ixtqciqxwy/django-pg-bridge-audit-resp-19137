@@ -9,7 +9,8 @@ intact. See `instruction.md` for the full contract.
 
 ## Layout
 
-- `task.yaml` machine readable task specification and acceptance mapping
+- `task.yaml` and `task.toml` machine readable specification, difficulty hard
+- `pyproject.toml` ruff quality gate configuration, zero warnings
 - `instruction.md` candidate facing task statement and data contract
 - `workspace/` initial desktop only Django project with seeded fixtures
 - `solution/solve.sh` applies `solution/reference.patch` to the workspace
@@ -18,7 +19,7 @@ intact. See `instruction.md` for the full contract.
 - `verifier/playwright_geometry.py` browser geometry, drawer, resize and offline sync drive
 - `verifier/postgres_live_check.py` full verifier against a real PostgreSQL 16 server
 - `docs/TRACEABILITY.md` acceptance clause to file and test mapping
-- `audit/` real executed result logs, SPDX inventory and SHA256SUMS
+- `audit/` executed logs, metrics.json, quality_gates.txt, SPDX inventory, SHA256SUMS
 - `Dockerfile`, `docker-compose.yml` two container app plus Postgres stack
 
 ## Quick check

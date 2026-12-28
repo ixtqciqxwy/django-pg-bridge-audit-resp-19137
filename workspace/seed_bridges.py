@@ -7,7 +7,7 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
-from bridges.seed_data import seed_all  # noqa: E402
+from bridges.seed_data import seed_all
 
 if __name__ == "__main__":
     bridges, checklists, findings = seed_all()

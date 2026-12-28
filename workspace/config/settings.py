@@ -27,7 +27,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
 ]
 
-import importlib.util  # noqa: E402
+import importlib.util
 
 if importlib.util.find_spec("whitenoise") is not None:
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")

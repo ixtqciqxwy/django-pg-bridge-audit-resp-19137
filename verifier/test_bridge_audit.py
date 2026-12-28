@@ -33,16 +33,16 @@ else:
     os.environ["BRIDGE_SQLITE_PATH"] = str(Path(_TMP) / "verifier.sqlite3")
     os.environ.pop("POSTGRES_HOST", None)
 
-import django  # noqa: E402
+import django
 
 django.setup()
 
-from django.core.management import call_command  # noqa: E402
-from django.test import Client  # noqa: E402
+from django.core.management import call_command
+from django.test import Client
 
 call_command("migrate", run_syncdb=True, verbosity=0)
-from bridges.models import Bridge, Finding, SpanChecklist  # noqa: E402
-from bridges.seed_data import seed_all  # noqa: E402
+from bridges.models import Bridge, Finding, SpanChecklist
+from bridges.seed_data import seed_all
 
 seed_all()
 
@@ -251,14 +251,18 @@ class ResponsiveContractTests(unittest.TestCase):
 
     def test_table_reflows_to_cards(self):
         self.assertTrue("grid-template-columns" in CSS, "card grid columns missing")
-        self.assertRegex(CSS, r"(?:tbody\s+tr|\.defect-table\s+tr|tr)\s*\{[^}]*display\s*:\s*(grid|block|flex)")
+        self.assertRegex(
+            CSS,
+            r"(?:tbody\s+tr|\.defect-table\s+tr|tr)\s*\{[^}]*"
+            r"display\s*:\s*(grid|block|flex)",
+        )
         self.assertRegex(CSS, r"thead\s*\{[^}]*display\s*:\s*none")
 
     def test_overflow_mask_alone_is_not_enough(self):
         if "overflow-x" in CSS and "hidden" in CSS:
             self.assertTrue(
                 "grid-template-columns" in CSS,
-                "overflow-x hidden without card reflow is a clipping cheat",
+                "overflow-x hidden without card reflow is a clipping shortcut",
             )
 
     def test_touch_targets_at_least_44px(self):
@@ -272,7 +276,8 @@ class ResponsiveContractTests(unittest.TestCase):
         self.assertEqual(small, [], "button height below 44px touch target")
 
     def test_fluid_sizing_primitives(self):
-        self.assertTrue("box-sizing: border-box" in CSS.replace("box-sizing:border-box", "box-sizing: border-box"), "border-box sizing missing")
+        normalized = CSS.replace("box-sizing:border-box", "box-sizing: border-box")
+        self.assertTrue("box-sizing: border-box" in normalized, "border-box missing")
         self.assertRegex(CSS, r"max-width\s*:\s*100%")
 
     def test_drawer_aria_markup(self):

@@ -16,13 +16,12 @@ sys.path.insert(0, str(ROOT / "workspace"))
 os.environ["POSTGRES_HOST"] = "db"
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
-import django  # noqa: E402
+import django
 
 django.setup()
 
-from django.db import connection  # noqa: E402
-
-from bridges.models import Finding  # noqa: E402
+from bridges.models import Finding
+from django.db import connection
 
 field = Finding._meta.get_field("idempotency_key")
 print("engine:", connection.settings_dict["ENGINE"])

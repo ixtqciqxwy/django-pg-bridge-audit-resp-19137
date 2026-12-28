@@ -476,10 +476,10 @@ index bcc7bbb..bb33e5e 100644
          <label>Bridge id <input type="number" name="bridge_id" required></label>
          <label>Severity
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..6ea78a7 100644
+index fb98ef4..e6ee359 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
-@@ -1,72 +1,139 @@
+@@ -1,72 +1,171 @@
 -"""HTTP views for the bridge audit portal (initial desktop only version).
 +"""Alternate adaptation views.
  
@@ -595,7 +595,12 @@ index fb98ef4..6ea78a7 100644
 +    elif len(key) > 80:
 +        problems["idempotency_key"] = "header X-Idempotency-Key exceeds 80 characters"
 +    bridge_id = payload.get("bridge_id")
-+    if isinstance(bridge_id, bool) or not isinstance(bridge_id, int) or not Bridge.objects.filter(pk=bridge_id).exists():
++    bridge_ok = (
++        not isinstance(bridge_id, bool)
++        and isinstance(bridge_id, int)
++        and Bridge.objects.filter(pk=bridge_id).exists()
++    )
++    if not bridge_ok:
 +        problems["bridge_id"] = "unknown bridge"
 +    if payload.get("severity") not in ALLOWED_SEVERITIES:
 +        problems["severity"] = "severity outside the allowed set"
@@ -647,13 +652,40 @@ index fb98ef4..6ea78a7 100644
 +                    note=payload["note"].strip(),
 +                    idempotency_key=key,
 +                )
-+            return JsonResponse({"id": finding.id, "duplicate": False, "bridge_id": finding.bridge_id, "checklist_id": finding.checklist_id, "severity": finding.severity}, status=201)
++            return JsonResponse(
++                    {
++                        "id": finding.id,
++                        "duplicate": False,
++                        "bridge_id": finding.bridge_id,
++                        "checklist_id": finding.checklist_id,
++                        "severity": finding.severity,
++                    },
++                    status=201,
++                )
 +        except IntegrityError:
 +            existing = Finding.objects.get(idempotency_key=key)
-+            return JsonResponse({"id": existing.id, "duplicate": True, "bridge_id": existing.bridge_id, "checklist_id": existing.checklist_id, "severity": existing.severity}, status=200)
++            return JsonResponse(
++                    {
++                        "id": existing.id,
++                        "duplicate": True,
++                        "bridge_id": existing.bridge_id,
++                        "checklist_id": existing.checklist_id,
++                        "severity": existing.severity,
++                    },
++                    status=200,
++                )
 +        except OperationalError:
 +            existing = Finding.objects.filter(idempotency_key=key).first()
 +            if existing is not None:
-+                return JsonResponse({"id": existing.id, "duplicate": True, "bridge_id": existing.bridge_id, "checklist_id": existing.checklist_id, "severity": existing.severity}, status=200)
++                return JsonResponse(
++                    {
++                        "id": existing.id,
++                        "duplicate": True,
++                        "bridge_id": existing.bridge_id,
++                        "checklist_id": existing.checklist_id,
++                        "severity": existing.severity,
++                    },
++                    status=200,
++                )
 +            time.sleep(0.05 * (attempt + 1))
 +    return JsonResponse({"errors": {"sync": "database busy, retry"}}, status=503)

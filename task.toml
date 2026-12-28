@@ -1,0 +1,19 @@
+id = "django-pg-bridge-audit-resp-19137"
+title = "Django and Postgres bridge inspection portal cross viewport adaptation"
+category = "B5"
+difficulty = "hard"
+seed = 619137
+workspace = "workspace/"
+solution = "solution/solve.sh"
+verifier = "verifier/run_verifier.sh"
+time_limit_hours = 72
+
+[stack]
+backend = "Django 5.1.4 with gunicorn 23.0.0 and whitenoise 6.8.2"
+database = "PostgreSQL 16 (postgres:16-alpine, pg8000 1.31.2 driver)"
+frontend = "Server rendered templates with vanilla CSS and JavaScript"
+
+[viewports]
+desktop = "1440x900"
+tablet = "768x1024"
+mobile = "390x844"

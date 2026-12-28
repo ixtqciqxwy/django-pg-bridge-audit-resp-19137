@@ -50,7 +50,8 @@ def page_metrics(page):
     return page.evaluate(
         """() => {
           const root = document.documentElement;
-          const targets = Array.from(document.querySelectorAll('.btn, .drawer-toggle, .menu-button, input, select'))
+          const sel = '.btn, .drawer-toggle, .menu-button, input, select';
+          const targets = Array.from(document.querySelectorAll(sel))
             .filter(el => el.offsetParent !== null || el.getClientRects().length)
             .map(el => { const r = el.getBoundingClientRect(); return {w: r.width, h: r.height}; })
             .filter(r => r.w > 0 && r.h > 0);
@@ -60,7 +61,8 @@ def page_metrics(page):
             clientWidth: root.clientWidth,
             minTargetH: targets.length ? Math.min(...targets.map(t => t.h)) : null,
             minTargetW: targets.length ? Math.min(...targets.map(t => t.w)) : null,
-            drawerToggleVisible: toggle ? toggle.getClientRects().length > 0 && getComputedStyle(toggle).display !== 'none' : false,
+            drawerToggleVisible: toggle ? toggle.getClientRects().length > 0
+              && getComputedStyle(toggle).display !== 'none' : false,
             ariaExpanded: toggle ? toggle.getAttribute('aria-expanded') : null
           };
         }"""

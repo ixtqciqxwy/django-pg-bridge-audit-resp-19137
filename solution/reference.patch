@@ -426,7 +426,7 @@ index bcc7bbb..472f700 100644
          <label>Bridge id <input type="number" name="bridge_id" required></label>
          <label>Severity
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..4b34106 100644
+index fb98ef4..73e5f45 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
 @@ -1,44 +1,54 @@
@@ -509,7 +509,7 @@ index fb98ef4..4b34106 100644
      ]
      return JsonResponse({"count": len(results), "results": results})
  
-@@ -56,17 +66,70 @@ def api_bridges(request):
+@@ -56,17 +66,75 @@ def api_bridges(request):
  @csrf_exempt
  @require_POST
  def api_findings(request):
@@ -534,7 +534,12 @@ index fb98ef4..4b34106 100644
 -    if severity not in SEVERITIES or not note or not Bridge.objects.filter(id=bridge_id).exists():
 -        return JsonResponse({"error": "invalid finding"}, status=400)
 +    note = (payload.get("note") or "").strip() if isinstance(payload.get("note"), str) else ""
-+    if isinstance(bridge_id, bool) or not isinstance(bridge_id, int) or not Bridge.objects.filter(id=bridge_id).exists():
++    bridge_ok = (
++        not isinstance(bridge_id, bool)
++        and isinstance(bridge_id, int)
++        and Bridge.objects.filter(id=bridge_id).exists()
++    )
++    if not bridge_ok:
 +        errors["bridge_id"] = "bridge_id must reference an existing bridge"
 +    if severity not in SEVERITIES:
 +        errors["severity"] = "severity must be one of low, medium, high, critical"

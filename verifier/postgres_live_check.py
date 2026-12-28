@@ -10,6 +10,7 @@ the SQLite run in run_verifier.sh and the Compose stack definition.
 Usage: python3 verifier/postgres_live_check.py
 Requires: django, pg8000, django-pg8000, pgserver in the interpreter.
 """
+import contextlib
 import os
 import shutil
 import subprocess
@@ -42,7 +43,7 @@ def run_case(server, socket_dir, label, apply_script, db_name):
     print(f"case: {label} on PostgreSQL database {db_name}")
     proc = subprocess.run(
         [sys.executable, str(ROOT / "verifier/test_bridge_audit.py")],
-        env=env, capture_output=True, text=True,
+        env=env, capture_output=True, text=True, check=False,
     )
     tail = [line for line in (proc.stdout + proc.stderr).splitlines()
             if line.startswith(("Ran ", "OK", "FAILED", "bridges list"))]
@@ -66,10 +67,8 @@ def main():
     ]
     ok = all(code == 0 for code in codes)
     print("postgres live check:", "OK" if ok else "FAILED")
-    try:
+    with contextlib.suppress(Exception):
         server.cleanup()
-    except Exception:
-        pass
     shutil.rmtree(pgdata.parent, ignore_errors=True)
     return 0 if ok else 1
 

@@ -36,6 +36,7 @@ dependencies.
 | django-pg8000 | 0.0.5 | MIT | Django database backend for pg8000 |
 | pytest | 8.3.4 | MIT | verifier tooling |
 | playwright | 1.49.1 | Apache-2.0 | optional browser geometry checks |
+| ruff | 0.17.8 | MIT | static quality gate |
 | python | 3.12-slim | PSF-2.0 | app container base image |
 | postgres | 16-alpine | PostgreSQL | database container image |
 

@@ -33,34 +33,38 @@ cp -r workspace "$WORK/alt"
 bash solution/alt_impl/apply_alt_impl.sh "$WORK/alt" > "$WORK/alt-apply.txt"
 run_case "alternate implementation" "$WORK/alt" audit/alt_impl_result.txt
 
-# Negative control 1: clipping cheat, overflow mask on the broken layout.
-cp -r workspace "$WORK/cheat-clip"
-printf '\nbody { overflow-x: hidden; }\n' >> "$WORK/cheat-clip/bridges/static/css/audit.css"
+# Negative control 1: clipping control, overflow mask on the broken layout.
+cp -r workspace "$WORK/control-clip"
+printf '\nbody { overflow-x: hidden; }\n' >> "$WORK/control-clip/bridges/static/css/audit.css"
 # Negative control 2: responsive UI only, sync backend left broken.
-cp -r workspace "$WORK/cheat-ui"
-cp "$WORK/oracle/bridges/static/css/audit.css" "$WORK/cheat-ui/bridges/static/css/audit.css"
-cp "$WORK/oracle/bridges/static/js/audit.js" "$WORK/cheat-ui/bridges/static/js/audit.js"
-cp "$WORK/oracle/bridges/templates/audit.html" "$WORK/cheat-ui/bridges/templates/audit.html"
+cp -r workspace "$WORK/control-ui"
+cp "$WORK/oracle/bridges/static/css/audit.css" "$WORK/control-ui/bridges/static/css/audit.css"
+cp "$WORK/oracle/bridges/static/js/audit.js" "$WORK/control-ui/bridges/static/js/audit.js"
+cp "$WORK/oracle/bridges/templates/audit.html" "$WORK/control-ui/bridges/templates/audit.html"
 # Negative control 3: backend only, desktop layout left broken.
-cp -r workspace "$WORK/cheat-backend"
-cp "$WORK/oracle/bridges/views.py" "$WORK/cheat-backend/bridges/views.py"
+cp -r workspace "$WORK/control-backend"
+cp "$WORK/oracle/bridges/views.py" "$WORK/control-backend/bridges/views.py"
 # Negative control 4: full adaptation but the server ignores the client key
 # and mints a fresh one per request, so retries duplicate rows.
-cp -r "$WORK/oracle" "$WORK/cheat-keyless"
+cp -r "$WORK/oracle" "$WORK/control-keyless"
 sed -i 's|key = (request.headers.get.*|key = __import__("uuid").uuid4().hex|' \
-  "$WORK/cheat-keyless/bridges/views.py"
+  "$WORK/control-keyless/bridges/views.py"
 # Negative control 5: full adaptation but validation answers 400 not 422.
-cp -r "$WORK/oracle" "$WORK/cheat-status"
-sed -i 's/status=422/status=400/g' "$WORK/cheat-status/bridges/views.py"
+cp -r "$WORK/oracle" "$WORK/control-status"
+sed -i 's/status=422/status=400/g' "$WORK/control-status/bridges/views.py"
 
 {
   echo "negative controls, each must fail the verifier"
-  for cheat in cheat-clip cheat-ui cheat-backend cheat-keyless cheat-status; do
-    echo "case: $cheat"
-    bash verifier/run_verifier.sh "$WORK/$cheat" 2>&1 | grep -E "^(Ran|OK|FAILED|bridges list)"
-    echo "exit_code: ${PIPESTATUS[0]}"
+  for control in control-clip control-ui control-backend control-keyless control-status; do
+    echo "case: $control"
+    bash verifier/run_verifier.sh "$WORK/$control" > "$WORK/$control.log" 2>&1
+    echo "exit_code: $?"
+    grep -E "^(Ran|OK|FAILED|bridges list)" "$WORK/$control.log"
+    printf "failing_tests:"
+    grep -oE "^(FAIL|ERROR): [a-z_0-9]+" "$WORK/$control.log" | awk '{print $2}' | sort -u | paste -sd, -
   done
 } > audit/negative_controls.txt 2>&1
+cp audit/negative_controls.txt audit/partial_fail_result.txt
 cat audit/negative_controls.txt
 
 {
@@ -107,4 +111,42 @@ if "$PYTHON_BIN" -c "import playwright" 2>/dev/null; then
 else
   echo "playwright not installed for $PYTHON_BIN, geometry log left as is"
 fi
+{
+  echo "quality gates $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "command: $PYTHON_BIN -m ruff check workspace verifier oracle/bridges/views.py alt/bridges/views.py"
+  if "$PYTHON_BIN" -m ruff --version 2>/dev/null; then
+    "$PYTHON_BIN" -m ruff check --no-cache workspace verifier "$WORK/oracle/bridges/views.py" "$WORK/alt/bridges/views.py" 2>&1
+    echo "ruff exit_code: $?"
+  else
+    echo "ruff not installed for $PYTHON_BIN"
+  fi
+  echo "command: git apply --check solution/reference.patch"
+  git apply --check solution/reference.patch && echo "reference patch applies cleanly"
+  echo "command: git apply --check solution/alt_impl/alt_impl.patch"
+  git apply --check solution/alt_impl/alt_impl.patch && echo "alternate patch applies cleanly"
+  echo "command: $PYTHON_BIN verifier/seed_digest.py (twice)"
+  "$PYTHON_BIN" verifier/seed_digest.py
+  "$PYTHON_BIN" verifier/seed_digest.py
+} > audit/quality_gates.txt 2>&1
+cat audit/quality_gates.txt
+"$PYTHON_BIN" verifier/seed_digest.py > audit/seed_digest.txt 2>&1
+"$PYTHON_BIN" verifier/collect_metrics.py
+"$PYTHON_BIN" - <<'PYEOF'
+import hashlib
+from pathlib import Path
+root = Path.cwd()
+entries = []
+for fp in sorted(root.rglob("*")):
+    if not fp.is_file():
+        continue
+    rel = fp.relative_to(root).as_posix()
+    if rel.startswith(".git/") or rel == "audit/SHA256SUMS":
+        continue
+    if any(part in ("node_modules", "__pycache__", ".venv", "venv", ".ruff_cache") for part in fp.parts):
+        continue
+    entries.append(f"{hashlib.sha256(fp.read_bytes()).hexdigest()}  {rel}")
+(root / "audit/SHA256SUMS").write_text("\n".join(entries) + "\n")
+print(f"SHA256SUMS regenerated with {len(entries)} entries")
+PYEOF
+sha256sum -c audit/SHA256SUMS > /dev/null && echo "sha256sum verification OK"
 echo "audit logs regenerated in $ROOT/audit"

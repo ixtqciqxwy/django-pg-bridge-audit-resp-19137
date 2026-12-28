@@ -103,12 +103,12 @@ Filter invariants and regression: `test_bridges_list_desktop_parity`,
 `test_bridges_ordered_and_typed`, `test_findings_endpoint_rejects_get`,
 `test_bridges_list_p95_under_120ms`.
 
-## AC4 incomplete and cheating implementations fail
+## AC4 incomplete and shortcut implementations fail
 
 Executed matrix in `audit/nop_result.txt` and
 `audit/negative_controls.txt`: the unmodified workspace and five
-controls all exit 1, namely the overflow mask cheat, the responsive UI
-only cheat, the backend only cheat, a keyless server that mints a fresh
+controls all exit 1, namely the overflow mask control, the responsive UI
+only control, the backend only control, a keyless server control that mints a fresh
 key per request so retries duplicate, and a full adaptation whose
 validation answers 400 instead of 422. Reference and alternate
 implementations exit 0 with all 61 tests passing. The verifier accepts
@@ -120,6 +120,6 @@ pass is behavioural, not patch shaped.
 Files: `LICENSE`, `LICENSE_AND_PROVENANCE.md`,
 `audit/spdx_inventory.json`, `audit/compliance_scan.txt`. The scan is
 executed by `audit/run_audit.sh`: dependency pins contain no copyleft
-licence strings, the SPDX inventory lists 9 dependencies with 0 copyleft
+licence strings, the SPDX inventory lists 10 dependencies with 0 copyleft
 entries, and the repository text contains no token patterns. Fixtures
 are synthetic from seed 619137 with zero real personal data.

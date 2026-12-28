@@ -44,5 +44,5 @@ acceptance:
   - AC1 complete task package with instruction, workspace, reference and verifier
   - AC2 environment starts independently and reproduces from the deterministic seed
   - AC3 verifier covers responsive geometry, touch targets, ARIA drawer, idempotent sync, regression and latency
-  - AC4 incomplete and cheating implementations fail while two distinct correct implementations pass
+  - AC4 incomplete and shortcut implementations fail while two distinct correct implementations pass
   - AC5 provenance and licensing documentation with zero copyleft dependencies

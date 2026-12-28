@@ -1,9 +1,9 @@
 case: oracle reference adaptation
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.4I4rbPYmd7/oracle
-started_utc: 2026-12-28T17:47:38Z
-verifier target: /tmp/tmp.4I4rbPYmd7/oracle
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.bNBQPu45YY/oracle
+started_utc: 2026-12-28T17:52:37Z
+verifier target: /tmp/tmp.bNBQPu45YY/oracle
 verifier python: /tmp/venv19137/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.4I4rbPYmd7/oracle/staticfiles/
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.bNBQPu45YY/oracle/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... ok
@@ -68,10 +68,10 @@ test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ...
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 0.969s
+Ran 61 tests in 0.862s
 
 OK
 boundary rejection cases=15
-bridges list p95_ms=0.85 median_ms=0.65
+bridges list p95_ms=0.96 median_ms=0.65
 bridges list queries plain=1 filtered=1
 exit_code: 0
