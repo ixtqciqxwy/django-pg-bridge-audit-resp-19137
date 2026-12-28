@@ -1,14 +1,21 @@
 case: alternate implementation
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.bNBQPu45YY/alt
-started_utc: 2026-12-28T17:52:38Z
-verifier target: /tmp/tmp.bNBQPu45YY/alt
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.8bOcLfnIIm/alt
+started_utc: 2026-12-28T17:55:39Z
+verifier target: /tmp/tmp.8bOcLfnIIm/alt
 verifier python: /tmp/venv19137/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.bNBQPu45YY/alt/staticfiles/
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.8bOcLfnIIm/alt/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... ok
 test_long_and_unicode_notes_round_trip_intact (__main__.BoundaryValidationTests.test_long_and_unicode_notes_round_trip_intact) ... ok
 test_note_whitespace_is_trimmed_before_storage (__main__.BoundaryValidationTests.test_note_whitespace_is_trimmed_before_storage) ... ok
+test_detail_api_returns_checklists_findings_and_band (__main__.BridgeDetailAndSearchTests.test_detail_api_returns_checklists_findings_and_band) ... ok
+test_detail_api_unknown_bridge_is_404 (__main__.BridgeDetailAndSearchTests.test_detail_api_unknown_bridge_is_404) ... ok
+test_detail_page_renders_checklists_and_back_link (__main__.BridgeDetailAndSearchTests.test_detail_page_renders_checklists_and_back_link) ... ok
+test_list_rows_carry_condition_band_matching_score (__main__.BridgeDetailAndSearchTests.test_list_rows_carry_condition_band_matching_score) ... ok
+test_search_composes_with_district_and_severity (__main__.BridgeDetailAndSearchTests.test_search_composes_with_district_and_severity) ... ok
+test_search_query_matches_name_river_and_district (__main__.BridgeDetailAndSearchTests.test_search_query_matches_name_river_and_district) ... ok
+test_search_with_no_match_returns_empty_and_page_keeps_query (__main__.BridgeDetailAndSearchTests.test_search_with_no_match_returns_empty_and_page_keeps_query) ... ok
 test_checklist_of_another_bridge_is_422_and_key_stays_usable (__main__.ChecklistCouplingTests.test_checklist_of_another_bridge_is_422_and_key_stays_usable) ... ok
 test_checklist_of_same_bridge_is_stored_and_echoed (__main__.ChecklistCouplingTests.test_checklist_of_same_bridge_is_stored_and_echoed) ... ok
 test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) ... ok
@@ -68,10 +75,10 @@ test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ...
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 0.319s
+Ran 68 tests in 0.298s
 
 OK
 boundary rejection cases=15
-bridges list p95_ms=1.23 median_ms=1.07
+bridges list p95_ms=1.49 median_ms=1.11
 bridges list queries plain=1 filtered=1
 exit_code: 0

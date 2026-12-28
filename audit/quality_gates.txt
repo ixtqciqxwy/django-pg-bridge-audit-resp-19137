@@ -1,4 +1,4 @@
-quality gates 2026-12-28T17:53:27Z
+quality gates 2026-12-28T17:56:32Z
 command: /tmp/venv19137/bin/python -m ruff check workspace verifier oracle/bridges/views.py alt/bridges/views.py
 ruff 0.17.8
 All checks passed!

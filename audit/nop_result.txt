@@ -1,9 +1,9 @@
 case: nop unmodified workspace
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.bNBQPu45YY/nop
-started_utc: 2026-12-28T17:52:36Z
-verifier target: /tmp/tmp.bNBQPu45YY/nop
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.8bOcLfnIIm/nop
+started_utc: 2026-12-28T17:55:37Z
+verifier target: /tmp/tmp.8bOcLfnIIm/nop
 verifier python: /tmp/venv19137/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.bNBQPu45YY/nop/staticfiles/
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.8bOcLfnIIm/nop/staticfiles/
   mw_instance = middleware(adapted_handler)
 
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='boolean bridge_id') ... FAIL
@@ -24,6 +24,13 @@ test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidat
 test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... FAIL
 test_long_and_unicode_notes_round_trip_intact (__main__.BoundaryValidationTests.test_long_and_unicode_notes_round_trip_intact) ... ERROR
 test_note_whitespace_is_trimmed_before_storage (__main__.BoundaryValidationTests.test_note_whitespace_is_trimmed_before_storage) ... ERROR
+test_detail_api_returns_checklists_findings_and_band (__main__.BridgeDetailAndSearchTests.test_detail_api_returns_checklists_findings_and_band) ... ok
+test_detail_api_unknown_bridge_is_404 (__main__.BridgeDetailAndSearchTests.test_detail_api_unknown_bridge_is_404) ... ok
+test_detail_page_renders_checklists_and_back_link (__main__.BridgeDetailAndSearchTests.test_detail_page_renders_checklists_and_back_link) ... ok
+test_list_rows_carry_condition_band_matching_score (__main__.BridgeDetailAndSearchTests.test_list_rows_carry_condition_band_matching_score) ... ERROR
+test_search_composes_with_district_and_severity (__main__.BridgeDetailAndSearchTests.test_search_composes_with_district_and_severity) ... FAIL
+test_search_query_matches_name_river_and_district (__main__.BridgeDetailAndSearchTests.test_search_query_matches_name_river_and_district) ... FAIL
+test_search_with_no_match_returns_empty_and_page_keeps_query (__main__.BridgeDetailAndSearchTests.test_search_with_no_match_returns_empty_and_page_keeps_query) ... FAIL
 test_checklist_of_another_bridge_is_422_and_key_stays_usable (__main__.ChecklistCouplingTests.test_checklist_of_another_bridge_is_422_and_key_stays_usable) ... FAIL
 test_checklist_of_same_bridge_is_stored_and_echoed (__main__.ChecklistCouplingTests.test_checklist_of_same_bridge_is_stored_and_echoed) ... ERROR
 test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) ... 
@@ -124,7 +131,7 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
     return func(request, *args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.bNBQPu45YY/nop/bridges/views.py", line 66, in api_findings
+  File "/tmp/tmp.8bOcLfnIIm/nop/bridges/views.py", line 68, in api_findings
     note = (payload.get("note") or "").strip()
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AttributeError: 'int' object has no attribute 'strip'
@@ -161,7 +168,7 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
     return func(request, *args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.bNBQPu45YY/nop/bridges/views.py", line 64, in api_findings
+  File "/tmp/tmp.8bOcLfnIIm/nop/bridges/views.py", line 66, in api_findings
     bridge_id = payload.get("bridge_id")
                 ^^^^^^^^^^^
 AttributeError: 'list' object has no attribute 'get'
@@ -198,7 +205,7 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
     return func(request, *args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.bNBQPu45YY/nop/bridges/views.py", line 64, in api_findings
+  File "/tmp/tmp.8bOcLfnIIm/nop/bridges/views.py", line 66, in api_findings
     bridge_id = payload.get("bridge_id")
                 ^^^^^^^^^^^
 AttributeError: 'str' object has no attribute 'get'
@@ -230,6 +237,15 @@ Traceback (most recent call last):
   File "/tmp/venv19137/lib/python3.12/site-packages/django/db/models/query.py", line 649, in get
     raise self.model.DoesNotExist(
 bridges.models.Finding.DoesNotExist: Finding matching query does not exist.
+
+======================================================================
+ERROR: test_list_rows_carry_condition_band_matching_score (__main__.BridgeDetailAndSearchTests.test_list_rows_carry_condition_band_matching_score)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 845, in test_list_rows_carry_condition_band_matching_score
+    self.assertEqual(row["condition_band"], expected, row)
+                     ~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'condition_band'
 
 ======================================================================
 ERROR: test_checklist_of_same_bridge_is_stored_and_echoed (__main__.ChecklistCouplingTests.test_checklist_of_same_bridge_is_stored_and_echoed)
@@ -345,6 +361,38 @@ Traceback (most recent call last):
 AssertionError: 201 != 200
 
 ======================================================================
+FAIL: test_search_composes_with_district_and_severity (__main__.BridgeDetailAndSearchTests.test_search_composes_with_district_and_severity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 868, in test_search_composes_with_district_and_severity
+    self.assertEqual(body["count"], expected)
+AssertionError: 4 != 3
+
+======================================================================
+FAIL: test_search_query_matches_name_river_and_district (__main__.BridgeDetailAndSearchTests.test_search_query_matches_name_river_and_district)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 851, in test_search_query_matches_name_river_and_district
+    self.assertEqual([row["id"] for row in by_name["results"]], [bridge.id])
+AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1]
+
+First list contains 15 additional elements.
+First extra element 1:
+2
+
+- [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
++ [1]
+
+======================================================================
+FAIL: test_search_with_no_match_returns_empty_and_page_keeps_query (__main__.BridgeDetailAndSearchTests.test_search_with_no_match_returns_empty_and_page_keeps_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 873, in test_search_with_no_match_returns_empty_and_page_keeps_query
+    self.assertEqual(body, {"count": 0, "results": []})
+AssertionError: {'count': 16, 'results': [{'id': 1, 'name': 'Bridge[1970 chars] 4}]} != {'count': 0, 'results': []}
+Diff is 3567 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
 FAIL: test_checklist_of_another_bridge_is_422_and_key_stays_usable (__main__.ChecklistCouplingTests.test_checklist_of_another_bridge_is_422_and_key_stays_usable)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
@@ -383,14 +431,14 @@ Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 380, in test_concurrent_distinct_keys_each_land_once
     self.assertEqual(stored, set(keys))
 AssertionError: Items in the second set but not the first:
-'verifier-distinct-0'
-'verifier-distinct-4'
-'verifier-distinct-5'
-'verifier-distinct-7'
-'verifier-distinct-2'
-'verifier-distinct-6'
-'verifier-distinct-3'
 'verifier-distinct-1'
+'verifier-distinct-0'
+'verifier-distinct-6'
+'verifier-distinct-4'
+'verifier-distinct-7'
+'verifier-distinct-3'
+'verifier-distinct-2'
+'verifier-distinct-5'
 
 ======================================================================
 FAIL: test_invalid_replay_is_422_and_original_row_untouched (__main__.CoupledSyncFaultTests.test_invalid_replay_is_422_and_original_row_untouched)
@@ -406,7 +454,7 @@ FAIL: test_mixed_duplicate_and_distinct_concurrent_retries (__main__.CoupledSync
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 401, in test_mixed_duplicate_and_distinct_concurrent_retries
     self.assertEqual(len(shared_ids), 1, results)
-AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 102), ('verifier-mixed-shared', 201, 96), ('verifier-mixed-shared', 201, 97), ('verifier-mixed-shared', 201, 98), ('verifier-mixed-shared', 201, 104), ('verifier-mixed-shared', 201, 99), ('verifier-mixed-solo-0', 201, 105), ('verifier-mixed-solo-1', 201, 100), ('verifier-mixed-solo-2', 201, 103), ('verifier-mixed-solo-3', 201, 101)]
+AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 97), ('verifier-mixed-shared', 201, 99), ('verifier-mixed-shared', 201, 96), ('verifier-mixed-shared', 201, 98), ('verifier-mixed-shared', 201, 105), ('verifier-mixed-shared', 201, 103), ('verifier-mixed-solo-0', 201, 104), ('verifier-mixed-solo-1', 201, 101), ('verifier-mixed-solo-2', 201, 102), ('verifier-mixed-solo-3', 201, 100)]
 
 ======================================================================
 FAIL: test_open_findings_counter_increments_once_despite_retries (__main__.CoupledSyncFaultTests.test_open_findings_counter_increments_once_despite_retries)
@@ -566,7 +614,7 @@ FAIL: test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_c
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 170, in test_concurrent_retries_store_one_row
     self.assertEqual(len({row_id for _, row_id in results}), 1, results)
-AssertionError: 6 != 1 : [(201, 117), (201, 112), (201, 113), (201, 114), (201, 116), (201, 115)]
+AssertionError: 6 != 1 : [(201, 112), (201, 116), (201, 113), (201, 114), (201, 115), (201, 117)]
 
 ======================================================================
 FAIL: test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays)
@@ -757,7 +805,7 @@ FAIL: test_sync_status_live_region_is_rendered (__main__.SyncStatusAndAdaptation
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 776, in test_sync_status_live_region_is_rendered
     self.assertIn('id="sync-status"', TEMPLATE)
-AssertionError: 'id="sync-status"' not found in '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Bridge inspection audit portal</title>\n  {% load static %}\n  <link rel="stylesheet" href="{% static \'css/audit.css\' %}">\n</head>\n<body>\n  <div class="layout">\n    <nav class="sidebar" id="sidebar">\n      <h1>Bridge audit</h1>\n      <ul>\n        <li><a href="/">All bridges</a></li>\n        <li><a href="/?district=Northbank">Northbank</a></li>\n        <li><a href="/?district=Eastvale">Eastvale</a></li>\n        <li><a href="/?district=Southmere">Southmere</a></li>\n        <li><a href="/?district=Westford">Westford</a></li>\n      </ul>\n    </nav>\n    <main class="content">\n      <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>\n      <form class="filter-bar" method="get" action="/">\n        <label>District <input type="text" name="district" value="{{ district }}"></label>\n        <button type="submit" class="btn">Filter</button>\n      </form>\n      <table class="defect-table">\n        <thead>\n          <tr>\n            <th>Bridge</th><th>District</th><th>River</th>\n            <th>Condition</th><th>Open findings</th><th>Review</th>\n          </tr>\n        </thead>\n        <tbody>\n          {% for bridge in bridges %}\n          <tr>\n            <td>{{ bridge.name }}</td>\n            <td>{{ bridge.district }}</td>\n            <td>{{ bridge.river }}</td>\n            <td>{{ bridge.condition_score }}</td>\n            <td>{{ bridge.open_findings }}</td>\n            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>\n          </tr>\n          {% endfor %}\n        </tbody>\n      </table>\n      <form id="finding-form" class="finding-form">\n        <label>Bridge id <input type="number" name="bridge_id" required></label>\n        <label>Severity\n          <select name="severity">\n            <option value="low">Low</option>\n            <option value="medium">Medium</option>\n            <option value="high">High</option>\n            <option value="critical">Critical</option>\n          </select>\n        </label>\n        <label>Note <input type="text" name="note" required></label>\n        <button type="submit" class="btn submit-btn">Record finding</button>\n      </form>\n    </main>\n  </div>\n  <script src="{% static \'js/audit.js\' %}"></script>\n</body>\n</html>\n'
+AssertionError: 'id="sync-status"' not found in '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Bridge inspection audit portal</title>\n  {% load static %}\n  <link rel="stylesheet" href="{% static \'css/audit.css\' %}">\n</head>\n<body>\n  <div class="layout">\n    <nav class="sidebar" id="sidebar">\n      <h1>Bridge audit</h1>\n      <ul>\n        <li><a href="/">All bridges</a></li>\n        <li><a href="/?district=Northbank">Northbank</a></li>\n        <li><a href="/?district=Eastvale">Eastvale</a></li>\n        <li><a href="/?district=Southmere">Southmere</a></li>\n        <li><a href="/?district=Westford">Westford</a></li>\n      </ul>\n    </nav>\n    <main class="content">\n      <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>\n      <form class="filter-bar" method="get" action="/">\n        <label>District <input type="text" name="district" value="{{ district }}"></label>\n        <label>Search <input type="search" name="q" value="{{ q }}"></label>\n        <button type="submit" class="btn">Filter</button>\n      </form>\n      <table class="defect-table">\n        <thead>\n          <tr>\n            <th>Bridge</th><th>District</th><th>River</th>\n            <th>Condition</th><th>Open findings</th><th>Review</th>\n          </tr>\n        </thead>\n        <tbody>\n          {% for bridge in bridges %}\n          <tr>\n            <td><a href="/bridges/{{ bridge.id }}/">{{ bridge.name }}</a></td>\n            <td>{{ bridge.district }}</td>\n            <td>{{ bridge.river }}</td>\n            <td>{{ bridge.condition_score }}</td>\n            <td>{{ bridge.open_findings }}</td>\n            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>\n          </tr>\n          {% endfor %}\n        </tbody>\n      </table>\n      <form id="finding-form" class="finding-form">\n        <label>Bridge id <input type="number" name="bridge_id" required></label>\n        <label>Severity\n          <select name="severity">\n            <option value="low">Low</option>\n            <option value="medium">Medium</option>\n            <option value="high">High</option>\n            <option value="critical">Critical</option>\n          </select>\n        </label>\n        <label>Note <input type="text" name="note" required></label>\n        <button type="submit" class="btn submit-btn">Record finding</button>\n      </form>\n    </main>\n  </div>\n  <script src="{% static \'js/audit.js\' %}"></script>\n</body>\n</html>\n'
 
 ======================================================================
 FAIL: test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors)
@@ -810,10 +858,10 @@ Traceback (most recent call last):
 AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ----------------------------------------------------------------------
-Ran 61 tests in 0.242s
+Ran 68 tests in 0.283s
 
-FAILED (failures=59, errors=6)
+FAILED (failures=62, errors=7)
 boundary rejection cases=15
-bridges list p95_ms=1.49 median_ms=0.66
+bridges list p95_ms=0.78 median_ms=0.64
 bridges list queries plain=1 filtered=1
 exit_code: 1

@@ -1,14 +1,14 @@
 server: PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
 case: reference on PostgreSQL database bridge_ref
-bridges list p95_ms=1.20 median_ms=0.92
+bridges list p95_ms=1.25 median_ms=0.89
 bridges list queries plain=1 filtered=1
-Ran 61 tests in 1.000s
+Ran 68 tests in 1.146s
 OK
 exit_code: 0
 case: alternate on PostgreSQL database bridge_alt
-bridges list p95_ms=1.64 median_ms=1.30
+bridges list p95_ms=1.67 median_ms=1.25
 bridges list queries plain=1 filtered=1
-Ran 61 tests in 1.169s
+Ran 68 tests in 1.197s
 OK
 exit_code: 0
 postgres live check: OK

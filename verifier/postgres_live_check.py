@@ -3,7 +3,7 @@
 Starts a throwaway PostgreSQL server through the pgserver package (real
 PostgreSQL 16 binaries, unix socket), then for the reference and the
 alternate implementation: copies the pristine workspace, applies the
-patch, creates a fresh database, and runs the full 61 test verifier
+patch, creates a fresh database, and runs the full 68 test verifier
 against PostgreSQL through the django_pg8000 backend. This complements
 the SQLite run in run_verifier.sh and the Compose stack definition.
 

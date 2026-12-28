@@ -112,6 +112,16 @@ else
   echo "playwright not installed for $PYTHON_BIN, geometry log left as is"
 fi
 {
+  echo "benchmark, 50 list requests per variant"
+  for bench in nop oracle alt; do
+    echo "case: $bench"
+    "$PYTHON_BIN" verifier/benchmark.py "$WORK/$bench"
+    echo "exit_code: $?"
+  done
+} > audit/benchmark.txt 2>&1
+cat audit/benchmark.txt
+
+{
   echo "quality gates $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "command: $PYTHON_BIN -m ruff check workspace verifier oracle/bridges/views.py alt/bridges/views.py"
   if "$PYTHON_BIN" -m ruff --version 2>/dev/null; then

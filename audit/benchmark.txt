@@ -1,0 +1,16 @@
+benchmark, 50 list requests per variant
+case: nop
+/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.8bOcLfnIIm/nop/staticfiles/
+  mw_instance = middleware(adapted_handler)
+{"requests": 50, "p50_ms": 0.65, "p95_ms": 0.95, "payload_bytes": 2026, "queries_plain": 1, "queries_filtered": 1}
+exit_code: 0
+case: oracle
+/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.8bOcLfnIIm/oracle/staticfiles/
+  mw_instance = middleware(adapted_handler)
+{"requests": 50, "p50_ms": 0.67, "p95_ms": 0.97, "payload_bytes": 2458, "queries_plain": 1, "queries_filtered": 1}
+exit_code: 0
+case: alt
+/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.8bOcLfnIIm/alt/staticfiles/
+  mw_instance = middleware(adapted_handler)
+{"requests": 50, "p50_ms": 1.11, "p95_ms": 1.44, "payload_bytes": 2458, "queries_plain": 1, "queries_filtered": 1}
+exit_code: 0

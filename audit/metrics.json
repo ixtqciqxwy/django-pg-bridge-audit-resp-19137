@@ -3,39 +3,39 @@
   "seed_sha256": "13dc9a693ee63e348e295e302b9a1465725f86bcb510e75b4c0b4ef6d2859511",
   "verifier": {
     "nop": {
-      "tests_run": 61,
-      "seconds": 0.242,
+      "tests_run": 68,
+      "seconds": 0.283,
       "passed": false,
-      "p95_ms": 1.49,
-      "median_ms": 0.66,
+      "p95_ms": 0.78,
+      "median_ms": 0.64,
       "queries_plain": 1,
       "queries_filtered": 1
     },
     "reference": {
-      "tests_run": 61,
-      "seconds": 0.862,
+      "tests_run": 68,
+      "seconds": 0.639,
       "passed": true,
       "p95_ms": 0.96,
-      "median_ms": 0.65,
+      "median_ms": 0.7,
       "queries_plain": 1,
       "queries_filtered": 1
     },
     "alternate": {
-      "tests_run": 61,
-      "seconds": 0.319,
+      "tests_run": 68,
+      "seconds": 0.298,
       "passed": true,
-      "p95_ms": 1.23,
-      "median_ms": 1.07,
+      "p95_ms": 1.49,
+      "median_ms": 1.11,
       "queries_plain": 1,
       "queries_filtered": 1
     }
   },
   "negative_controls": {
     "control-clip": {
-      "tests_run": 61,
-      "seconds": 0.268,
-      "failures": 60,
-      "errors": 6,
+      "tests_run": 68,
+      "seconds": 0.288,
+      "failures": 63,
+      "errors": 7,
       "failing_tests": [
         "test_aria_controls_points_at_an_existing_drawer_id",
         "test_boundary_payload_matrix_is_422_and_stores_nothing",
@@ -60,6 +60,7 @@
         "test_invalid_severity_is_422_with_field_errors",
         "test_js_announces_queue_and_sync_completion",
         "test_key_at_80_character_limit_is_accepted_and_replays",
+        "test_list_rows_carry_condition_band_matching_score",
         "test_long_and_unicode_notes_round_trip_intact",
         "test_malformed_json_is_422",
         "test_missing_idempotency_key_is_422",
@@ -76,6 +77,9 @@
         "test_queue_flushes_in_fifo_order",
         "test_reduced_motion_dark_scheme_and_print_styles_exist",
         "test_rejected_payload_does_not_consume_the_key",
+        "test_search_composes_with_district_and_severity",
+        "test_search_query_matches_name_river_and_district",
+        "test_search_with_no_match_returns_empty_and_page_keeps_query",
         "test_severity_filter_actually_filters",
         "test_severity_filter_state_survives_in_rendered_page",
         "test_sync_status_live_region_is_rendered",
@@ -87,10 +91,10 @@
       ]
     },
     "control-ui": {
-      "tests_run": 61,
-      "seconds": 0.268,
-      "failures": 40,
-      "errors": 6,
+      "tests_run": 68,
+      "seconds": 0.264,
+      "failures": 43,
+      "errors": 7,
       "failing_tests": [
         "test_boundary_payload_matrix_is_422_and_stores_nothing",
         "test_checklist_of_another_bridge_is_422_and_key_stays_usable",
@@ -105,6 +109,7 @@
         "test_invalid_replay_is_422_and_original_row_untouched",
         "test_invalid_severity_is_422_with_field_errors",
         "test_key_at_80_character_limit_is_accepted_and_replays",
+        "test_list_rows_carry_condition_band_matching_score",
         "test_long_and_unicode_notes_round_trip_intact",
         "test_malformed_json_is_422",
         "test_missing_idempotency_key_is_422",
@@ -114,6 +119,9 @@
         "test_open_findings_counter_increments_once_despite_retries",
         "test_partial_queue_flush_keeps_good_rows_and_retry_completes",
         "test_rejected_payload_does_not_consume_the_key",
+        "test_search_composes_with_district_and_severity",
+        "test_search_query_matches_name_river_and_district",
+        "test_search_with_no_match_returns_empty_and_page_keeps_query",
         "test_severity_filter_actually_filters",
         "test_severity_filter_state_survives_in_rendered_page",
         "test_synced_finding_appears_once_in_severity_filter",
@@ -122,8 +130,8 @@
       ]
     },
     "control-backend": {
-      "tests_run": 61,
-      "seconds": 0.769,
+      "tests_run": 68,
+      "seconds": 0.782,
       "failures": 20,
       "errors": 0,
       "failing_tests": [
@@ -150,8 +158,8 @@
       ]
     },
     "control-keyless": {
-      "tests_run": 61,
-      "seconds": 0.894,
+      "tests_run": 68,
+      "seconds": 1.199,
       "failures": 16,
       "errors": 4,
       "failing_tests": [
@@ -174,8 +182,8 @@
       ]
     },
     "control-status": {
-      "tests_run": 61,
-      "seconds": 0.38,
+      "tests_run": 68,
+      "seconds": 0.734,
       "failures": 27,
       "errors": 0,
       "failing_tests": [
@@ -374,15 +382,15 @@
   "postgres_live": [
     "server: PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit",
     "case: reference on PostgreSQL database bridge_ref",
-    "bridges list p95_ms=1.20 median_ms=0.92",
+    "bridges list p95_ms=1.25 median_ms=0.89",
     "bridges list queries plain=1 filtered=1",
-    "Ran 61 tests in 1.000s",
+    "Ran 68 tests in 1.146s",
     "OK",
     "exit_code: 0",
     "case: alternate on PostgreSQL database bridge_alt",
-    "bridges list p95_ms=1.64 median_ms=1.30",
+    "bridges list p95_ms=1.67 median_ms=1.25",
     "bridges list queries plain=1 filtered=1",
-    "Ran 61 tests in 1.169s",
+    "Ran 68 tests in 1.197s",
     "OK",
     "exit_code: 0",
     "postgres live check: OK"

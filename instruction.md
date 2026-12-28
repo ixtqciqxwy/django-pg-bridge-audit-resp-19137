@@ -37,9 +37,13 @@ regressing the desktop review flow.
 5. Invalid finding payloads are rejected with HTTP 422 and field level error
    detail. A missing idempotency key is also a 422. Nothing is stored for a
    rejected payload.
-6. District and severity filters supplied as URL query parameters keep
-   working and survive viewport changes, because filter state lives in the
-   URL rather than in layout dependent DOM state.
+6. District, severity and search (`q`, matching name, river or district,
+   case insensitive) filters supplied as URL query parameters compose,
+   keep working and survive viewport changes, because filter state lives
+   in the URL rather than in layout dependent DOM state. Bridge names
+   link to a detail page, and every list row carries a `condition_band`
+   from the rubric in `bridges/analytics.py` (good from 80, fair from
+   65, poor from 50, critical below).
 7. Desktop parity: `GET /api/v1/bridges/` returns 200 with all seeded
    bridges, the review table keeps its columns, the list endpoint p95
    latency stays under 120 ms in the verifier environment, and the list
@@ -48,9 +52,14 @@ regressing the desktop review flow.
 
 ## Data contract
 
-`GET /api/v1/bridges/` accepts optional `district` and `severity` query
-parameters and returns `{"count": n, "results": [...]}` where each result has
-`id`, `name`, `district`, `river`, `condition_score` and `open_findings`.
+`GET /api/v1/bridges/` accepts optional `district`, `severity` and `q`
+query parameters and returns `{"count": n, "results": [...]}` where each
+result has `id`, `name`, `district`, `river`, `condition_score`,
+`condition_band` and `open_findings`. `GET /api/v1/bridges/<id>/`
+returns the bridge with its six span checklists, its findings,
+`condition_band`, `open_findings` and `risk_score`, or 404 with an
+`errors` object for an unknown id; `GET /bridges/<id>/` renders the
+same detail as a page that must also fit every viewport.
 
 `POST /api/v1/findings/` accepts JSON with `bridge_id`, `severity` (one of
 `low`, `medium`, `high`, `critical`), `note` and an optional

@@ -1,7 +1,7 @@
 # Requirement traceability
 
 Each acceptance clause maps to the files that implement it and the checks
-that prove it. Test names refer to `verifier/test_bridge_audit.py` (61
+that prove it. Test names refer to `verifier/test_bridge_audit.py` (68
 tests, including a 15 case boundary rejection matrix). Browser rows refer
 to `verifier/playwright_geometry.py` with the executed log in
 `audit/playwright_geometry.txt`.
@@ -29,7 +29,7 @@ Checks: `test_seed_counts_are_deterministic` (16 bridges, 96 checklists,
 `verifier/check_postgres_backend.py` proving the django_pg8000 engine and
 unique idempotency column load under Postgres settings, logged in
 `audit/postgres_backend_check.txt`, and `verifier/postgres_live_check.py`
-running the full 61 test verifier for both implementations against a real
+running the full 68 test verifier for both implementations against a real
 PostgreSQL 16.2 server through the django_pg8000 backend, logged in
 `audit/postgres_live_check.txt`. Seed value 619137 is pinned in
 `task.yaml` and `seed_data.py`.
@@ -90,6 +90,15 @@ Sync status and adaptation contracts:
 `test_reduced_motion_dark_scheme_and_print_styles_exist`, plus the
 browser drive checking Tab focus containment and a non-empty sync
 status while offline.
+Detail, search and band: `test_detail_api_returns_checklists_findings_and_band`,
+`test_detail_api_unknown_bridge_is_404`,
+`test_detail_page_renders_checklists_and_back_link`,
+`test_list_rows_carry_condition_band_matching_score`,
+`test_search_query_matches_name_river_and_district`,
+`test_search_composes_with_district_and_severity`,
+`test_search_with_no_match_returns_empty_and_page_keeps_query`, backed
+by `workspace/bridges/analytics.py` and `verifier/benchmark.py` with
+per variant latency, payload and query counts in `audit/benchmark.txt`.
 Filter invariants and regression: `test_bridges_list_desktop_parity`,
 `test_district_filter`, `test_severity_filter_actually_filters`,
 `test_combined_filters`,
@@ -111,7 +120,7 @@ controls all exit 1, namely the overflow mask control, the responsive UI
 only control, the backend only control, a keyless server control that mints a fresh
 key per request so retries duplicate, and a full adaptation whose
 validation answers 400 instead of 422. Reference and alternate
-implementations exit 0 with all 61 tests passing. The verifier accepts
+implementations exit 0 with all 68 tests passing. The verifier accepts
 media queries or container queries and localStorage or IndexedDB, so the
 pass is behavioural, not patch shaped.
 
