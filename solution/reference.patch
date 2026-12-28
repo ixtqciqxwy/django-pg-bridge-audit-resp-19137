@@ -386,7 +386,7 @@ index 966ffb4..76d4364 100644
 +  flushQueue();
  })();
 diff --git a/workspace/bridges/templates/audit.html b/workspace/bridges/templates/audit.html
-index bcc7bbb..472f700 100644
+index 2c01027..d45aab6 100644
 --- a/workspace/bridges/templates/audit.html
 +++ b/workspace/bridges/templates/audit.html
 @@ -9,7 +9,7 @@
@@ -398,7 +398,7 @@ index bcc7bbb..472f700 100644
        <h1>Bridge audit</h1>
        <ul>
          <li><a href="/">All bridges</a></li>
-@@ -20,9 +20,18 @@
+@@ -20,10 +20,19 @@
        </ul>
      </nav>
      <main class="content">
@@ -406,6 +406,7 @@ index bcc7bbb..472f700 100644
        <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>
        <form class="filter-bar" method="get" action="/">
          <label>District <input type="text" name="district" value="{{ district }}"></label>
+         <label>Search <input type="search" name="q" value="{{ q }}"></label>
 +        <label>Severity
 +          <select name="severity">
 +            <option value="">Any severity</option>
@@ -417,7 +418,7 @@ index bcc7bbb..472f700 100644
          <button type="submit" class="btn">Filter</button>
        </form>
        <table class="defect-table">
-@@ -45,6 +54,7 @@
+@@ -46,6 +55,7 @@
            {% endfor %}
          </tbody>
        </table>
@@ -426,10 +427,10 @@ index bcc7bbb..472f700 100644
          <label>Bridge id <input type="number" name="bridge_id" required></label>
          <label>Severity
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..73e5f45 100644
+index b7ba264..4f0cee5 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
-@@ -1,44 +1,54 @@
+@@ -1,46 +1,62 @@
 -"""HTTP views for the bridge audit portal (initial desktop only version).
 +"""HTTP views for the bridge audit portal (reference adaptation).
  
@@ -445,13 +446,15 @@ index fb98ef4..73e5f45 100644
  import json
 +import time
  
+-from django.db.models import Count
 +from django.db import IntegrityError, OperationalError, transaction
- from django.db.models import Count
++from django.db.models import Count, Q
  from django.http import JsonResponse
  from django.shortcuts import render
  from django.views.decorators.csrf import csrf_exempt
  from django.views.decorators.http import require_GET, require_POST
  
+ from .analytics import condition_band, risk_score
 -from .models import Bridge, Finding
 +from .models import Bridge, Finding, SpanChecklist
  
@@ -470,6 +473,12 @@ index fb98ef4..73e5f45 100644
          bridges = bridges.filter(district=district)
 +    if severity in SEVERITIES:
 +        bridges = bridges.filter(findings__severity=severity).distinct()
++    query = request.GET.get("q", "").strip()
++    if query:
++        bridges = bridges.filter(
++            Q(name__icontains=query) | Q(river__icontains=query)
++            | Q(district__icontains=query)
++        ).distinct()
 +    return bridges.order_by("id")
 +
 +
@@ -479,13 +488,15 @@ index fb98ef4..73e5f45 100644
      return render(
          request,
          "audit.html",
--        {"bridges": bridges, "findings": findings, "district": district},
+-        {"bridges": bridges, "findings": findings, "district": district,
+-         "q": request.GET.get("q", "")},
 +        {
 +            "bridges": _filtered_bridges(request),
 +            "findings": findings,
 +            "district": request.GET.get("district", ""),
 +            "severity": request.GET.get("severity", ""),
 +            "severities": sorted(SEVERITIES),
++            "q": request.GET.get("q", ""),
 +        },
      )
  
@@ -496,12 +507,15 @@ index fb98ef4..73e5f45 100644
 -    district = request.GET.get("district", "")
 -    if district:
 -        bridges = bridges.filter(district=district)
--    # Defect: the severity query parameter is silently ignored here.
+-    # Defect: severity and q query parameters are silently ignored here.
      results = [
          {
              "id": bridge.id,
-@@ -48,7 +58,7 @@ def api_bridges(request):
+@@ -48,9 +64,10 @@ def api_bridges(request):
+             "district": bridge.district,
+             "river": bridge.river,
              "condition_score": bridge.condition_score,
++            "condition_band": condition_band(bridge.condition_score),
              "open_findings": bridge.open_findings,
          }
 -        for bridge in bridges
@@ -509,7 +523,7 @@ index fb98ef4..73e5f45 100644
      ]
      return JsonResponse({"count": len(results), "results": results})
  
-@@ -56,17 +66,75 @@ def api_bridges(request):
+@@ -58,20 +75,78 @@ def api_bridges(request):
  @csrf_exempt
  @require_POST
  def api_findings(request):
@@ -533,6 +547,10 @@ index fb98ef4..73e5f45 100644
 -    note = (payload.get("note") or "").strip()
 -    if severity not in SEVERITIES or not note or not Bridge.objects.filter(id=bridge_id).exists():
 -        return JsonResponse({"error": "invalid finding"}, status=400)
+-
+-    # Defect: X-Idempotency-Key is never read, so every retry inserts a row.
+-    finding = Finding.objects.create(bridge_id=bridge_id, severity=severity, note=note)
+-    return JsonResponse({"id": finding.id, "duplicate": False}, status=201)
 +    note = (payload.get("note") or "").strip() if isinstance(payload.get("note"), str) else ""
 +    bridge_ok = (
 +        not isinstance(bridge_id, bool)
@@ -554,10 +572,7 @@ index fb98ef4..73e5f45 100644
 +        errors["checklist_id"] = "checklist_id must belong to the named bridge"
 +    if errors:
 +        return JsonResponse({"errors": errors}, status=422)
- 
--    # Defect: X-Idempotency-Key is never read, so every retry inserts a row.
--    finding = Finding.objects.create(bridge_id=bridge_id, severity=severity, note=note)
--    return JsonResponse({"id": finding.id, "duplicate": False}, status=201)
++
 +    finding, created = None, False
 +    for attempt in range(8):
 +        try:
@@ -592,3 +607,6 @@ index fb98ef4..73e5f45 100644
 +        },
 +        status=201 if created else 200,
 +    )
+ 
+ 
+ def _bridge_detail_payload(bridge):

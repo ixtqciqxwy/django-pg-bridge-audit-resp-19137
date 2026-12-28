@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ bridge.name }} inspection detail</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/audit.css' %}">
+</head>
+<body>
+  <div class="layout">
+    <main class="content">
+      <p><a class="btn" href="/">Back to bridge list</a></p>
+      <h2>{{ bridge.name }}</h2>
+      <p>District {{ bridge.district }}, {{ bridge.river }}, built
+        {{ bridge.built_year }}, length {{ bridge.length_m }} m, condition
+        {{ bridge.condition_score }} ({{ condition_band }}), open findings
+        {{ open_findings }}, risk score {{ risk_score }}.</p>
+      <h3>Span checklists</h3>
+      <table class="defect-table">
+        <thead>
+          <tr><th>Span</th><th>Element</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for item in checklists %}
+          <tr>
+            <td>{{ item.span_no }}</td>
+            <td>{{ item.element }}</td>
+            <td>{{ item.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <h3>Findings</h3>
+      <table class="defect-table">
+        <thead>
+          <tr><th>Severity</th><th>Note</th><th>Checklist</th></tr>
+        </thead>
+        <tbody>
+          {% for finding in findings %}
+          <tr>
+            <td>{{ finding.severity }}</td>
+            <td>{{ finding.note }}</td>
+            <td>{{ finding.checklist_id|default:"" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </main>
+  </div>
+</body>
+</html>

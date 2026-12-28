@@ -802,5 +802,79 @@ class SyncStatusAndAdaptationContractTests(unittest.TestCase):
         self.assertRegex(CSS, r"@media print")
 
 
+class BridgeDetailAndSearchTests(unittest.TestCase):
+    def test_detail_api_returns_checklists_findings_and_band(self):
+        bridge = Bridge.objects.first()
+        response = Client().get(f"/api/v1/bridges/{bridge.id}/")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["id"], bridge.id)
+        self.assertEqual(len(body["checklists"]), 6)
+        self.assertEqual(
+            [item["span_no"] for item in body["checklists"]], [1, 2, 3, 4, 5, 6]
+        )
+        self.assertEqual(body["open_findings"], len(body["findings"]))
+        self.assertIn(body["condition_band"], ("good", "fair", "poor", "critical"))
+        self.assertIsInstance(body["risk_score"], int)
+
+    def test_detail_api_unknown_bridge_is_404(self):
+        response = Client().get("/api/v1/bridges/999999/")
+        self.assertEqual(response.status_code, 404)
+        self.assertIn("errors", response.json())
+
+    def test_detail_page_renders_checklists_and_back_link(self):
+        bridge = Bridge.objects.first()
+        response = Client().get(f"/bridges/{bridge.id}/")
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode("utf-8")
+        self.assertIn(bridge.name, html)
+        self.assertIn("Span checklists", html)
+        self.assertIn('href="/"', html)
+        self.assertIn('name="viewport"', html)
+
+    def test_list_rows_carry_condition_band_matching_score(self):
+        body = Client().get("/api/v1/bridges/").json()
+        for row in body["results"]:
+            score = row["condition_score"]
+            expected = (
+                "good" if score >= 80 else
+                "fair" if score >= 65 else
+                "poor" if score >= 50 else
+                "critical"
+            )
+            self.assertEqual(row["condition_band"], expected, row)
+
+    def test_search_query_matches_name_river_and_district(self):
+        client = Client()
+        bridge = Bridge.objects.first()
+        by_name = client.get("/api/v1/bridges/", {"q": bridge.name}).json()
+        self.assertEqual([row["id"] for row in by_name["results"]], [bridge.id])
+        river_word = bridge.river.split()[-1].lower()
+        by_river = client.get("/api/v1/bridges/", {"q": river_word}).json()
+        expected = Bridge.objects.filter(river__icontains=river_word).count()
+        self.assertEqual(by_river["count"], expected)
+        self.assertGreater(by_river["count"], 0)
+
+    def test_search_composes_with_district_and_severity(self):
+        body = Client().get(
+            "/api/v1/bridges/",
+            {"q": "bridge", "district": "Northbank", "severity": "high"},
+        ).json()
+        expected = (
+            Bridge.objects.filter(district="Northbank", findings__severity="high")
+            .distinct()
+            .count()
+        )
+        self.assertEqual(body["count"], expected)
+        self.assertTrue(all(row["district"] == "Northbank" for row in body["results"]))
+
+    def test_search_with_no_match_returns_empty_and_page_keeps_query(self):
+        body = Client().get("/api/v1/bridges/", {"q": "zzzz-no-match"}).json()
+        self.assertEqual(body, {"count": 0, "results": []})
+        html = Client().get("/", {"q": "Alder"}).content.decode("utf-8")
+        self.assertIn('value="Alder"', html)
+        self.assertIn('name="q"', html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

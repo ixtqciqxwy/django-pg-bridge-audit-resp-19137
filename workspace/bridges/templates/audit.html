@@ -23,6 +23,7 @@
       <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>
       <form class="filter-bar" method="get" action="/">
         <label>District <input type="text" name="district" value="{{ district }}"></label>
+        <label>Search <input type="search" name="q" value="{{ q }}"></label>
         <button type="submit" class="btn">Filter</button>
       </form>
       <table class="defect-table">
@@ -35,7 +36,7 @@
         <tbody>
           {% for bridge in bridges %}
           <tr>
-            <td>{{ bridge.name }}</td>
+            <td><a href="/bridges/{{ bridge.id }}/">{{ bridge.name }}</a></td>
             <td>{{ bridge.district }}</td>
             <td>{{ bridge.river }}</td>
             <td>{{ bridge.condition_score }}</td>

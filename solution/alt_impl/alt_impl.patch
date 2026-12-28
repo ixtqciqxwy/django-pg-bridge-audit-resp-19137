@@ -417,7 +417,7 @@ index 966ffb4..ef13fd8 100644
 +  drain();
  })();
 diff --git a/workspace/bridges/templates/audit.html b/workspace/bridges/templates/audit.html
-index bcc7bbb..bb33e5e 100644
+index 2c01027..7d3e44b 100644
 --- a/workspace/bridges/templates/audit.html
 +++ b/workspace/bridges/templates/audit.html
 @@ -9,7 +9,7 @@
@@ -429,7 +429,7 @@ index bcc7bbb..bb33e5e 100644
        <h1>Bridge audit</h1>
        <ul>
          <li><a href="/">All bridges</a></li>
-@@ -20,9 +20,20 @@
+@@ -20,10 +20,21 @@
        </ul>
      </nav>
      <main class="content">
@@ -440,6 +440,7 @@ index bcc7bbb..bb33e5e 100644
 +      </header>
        <form class="filter-bar" method="get" action="/">
          <label>District <input type="text" name="district" value="{{ district }}"></label>
+         <label>Search <input type="search" name="q" value="{{ q }}"></label>
 +        <label>Severity
 +          <select name="severity">
 +            <option value="">Any severity</option>
@@ -451,17 +452,17 @@ index bcc7bbb..bb33e5e 100644
          <button type="submit" class="btn">Filter</button>
        </form>
        <table class="defect-table">
-@@ -35,16 +46,17 @@
+@@ -36,16 +47,17 @@
          <tbody>
            {% for bridge in bridges %}
            <tr>
--            <td>{{ bridge.name }}</td>
+-            <td><a href="/bridges/{{ bridge.id }}/">{{ bridge.name }}</a></td>
 -            <td>{{ bridge.district }}</td>
 -            <td>{{ bridge.river }}</td>
 -            <td>{{ bridge.condition_score }}</td>
 -            <td>{{ bridge.open_findings }}</td>
 -            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>
-+            <td data-label="Bridge">{{ bridge.name }}</td>
++            <td data-label="Bridge"><a href="/bridges/{{ bridge.id }}/">{{ bridge.name }}</a></td>
 +            <td data-label="District">{{ bridge.district }}</td>
 +            <td data-label="River">{{ bridge.river }}</td>
 +            <td data-label="Condition">{{ bridge.condition_score }}</td>
@@ -476,10 +477,10 @@ index bcc7bbb..bb33e5e 100644
          <label>Bridge id <input type="number" name="bridge_id" required></label>
          <label>Severity
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index fb98ef4..e6ee359 100644
+index b7ba264..be8b721 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
-@@ -1,72 +1,171 @@
+@@ -1,77 +1,183 @@
 -"""HTTP views for the bridge audit portal (initial desktop only version).
 +"""Alternate adaptation views.
  
@@ -504,6 +505,7 @@ index fb98ef4..e6ee359 100644
  from django.views.decorators.csrf import csrf_exempt
  from django.views.decorators.http import require_GET, require_POST
  
+ from .analytics import condition_band, risk_score
 -from .models import Bridge, Finding
 +from .models import Bridge, Finding, SpanChecklist
  
@@ -519,6 +521,12 @@ index fb98ef4..e6ee359 100644
 +        condition &= Q(district=district)
 +    if severity in ALLOWED_SEVERITIES:
 +        condition &= Q(findings__severity=severity)
++    query = (params.get("q") or "").strip()
++    if query:
++        condition &= (
++            Q(name__icontains=query) | Q(river__icontains=query)
++            | Q(district__icontains=query)
++        )
 +    totals = (
 +        Finding.objects.filter(bridge=OuterRef("pk"))
 +        .values("bridge")
@@ -547,13 +555,15 @@ index fb98ef4..e6ee359 100644
      return render(
          request,
          "audit.html",
--        {"bridges": bridges, "findings": findings, "district": district},
+-        {"bridges": bridges, "findings": findings, "district": district,
+-         "q": request.GET.get("q", "")},
 +        {
 +            "bridges": bridge_queryset(request.GET),
 +            "findings": Finding.objects.select_related("bridge").order_by("id")[:72],
 +            "district": request.GET.get("district", ""),
 +            "severity": request.GET.get("severity", ""),
 +            "severities": ALLOWED_SEVERITIES,
++            "q": request.GET.get("q", ""),
 +        },
      )
  
@@ -564,7 +574,7 @@ index fb98ef4..e6ee359 100644
 -    district = request.GET.get("district", "")
 -    if district:
 -        bridges = bridges.filter(district=district)
--    # Defect: the severity query parameter is silently ignored here.
+-    # Defect: severity and q query parameters are silently ignored here.
 -    results = [
 +    rows = [
          {
@@ -579,6 +589,7 @@ index fb98ef4..e6ee359 100644
 +            "district": b.district,
 +            "river": b.river,
 +            "condition_score": b.condition_score,
++            "condition_band": condition_band(b.condition_score),
 +            "open_findings": b.open_findings,
          }
 -        for bridge in bridges
@@ -627,8 +638,7 @@ index fb98ef4..e6ee359 100644
 +            raise ValueError
      except (ValueError, UnicodeDecodeError):
 -        return JsonResponse({"error": "invalid json"}, status=400)
-+        return JsonResponse({"errors": {"body": "malformed JSON"}}, status=422)
- 
+-
 -    bridge_id = payload.get("bridge_id")
 -    severity = payload.get("severity")
 -    note = (payload.get("note") or "").strip()
@@ -638,6 +648,8 @@ index fb98ef4..e6ee359 100644
 -    # Defect: X-Idempotency-Key is never read, so every retry inserts a row.
 -    finding = Finding.objects.create(bridge_id=bridge_id, severity=severity, note=note)
 -    return JsonResponse({"id": finding.id, "duplicate": False}, status=201)
++        return JsonResponse({"errors": {"body": "malformed JSON"}}, status=422)
++
 +    problems = validate(payload, key)
 +    if problems:
 +        return JsonResponse({"errors": problems}, status=422)
@@ -689,3 +701,6 @@ index fb98ef4..e6ee359 100644
 +                )
 +            time.sleep(0.05 * (attempt + 1))
 +    return JsonResponse({"errors": {"sync": "database busy, retry"}}, status=503)
+ 
+ 
+ def _bridge_detail_payload(bridge):
