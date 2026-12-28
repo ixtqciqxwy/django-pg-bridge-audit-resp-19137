@@ -1,9 +1,11 @@
 case: oracle reference adaptation
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.6YfxqcSYjQ/oracle
-started_utc: 2026-12-28T17:36:58Z
-verifier target: /tmp/tmp.6YfxqcSYjQ/oracle
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.B1sG6vMwE1/oracle
+started_utc: 2026-12-28T17:39:11Z
+verifier target: /tmp/tmp.B1sG6vMwE1/oracle
 verifier python: /tmp/venv19137/bin/python
-test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... ok
+test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.B1sG6vMwE1/oracle/staticfiles/
+  mw_instance = middleware(adapted_handler)
+ok
 test_bridges_list_desktop_parity (__main__.FixtureAndDesktopParityTests.test_bridges_list_desktop_parity) ... ok
 test_bridges_list_p95_under_120ms (__main__.FixtureAndDesktopParityTests.test_bridges_list_p95_under_120ms) ... ok
 test_combined_filters (__main__.FixtureAndDesktopParityTests.test_combined_filters) ... ok
@@ -23,6 +25,11 @@ test_offline_queue_with_idempotency_header (__main__.ResponsiveContractTests.tes
 test_overflow_mask_alone_is_not_enough (__main__.ResponsiveContractTests.test_overflow_mask_alone_is_not_enough) ... ok
 test_table_reflows_to_cards (__main__.ResponsiveContractTests.test_table_reflows_to_cards) ... ok
 test_touch_targets_at_least_44px (__main__.ResponsiveContractTests.test_touch_targets_at_least_44px) ... ok
+test_bridges_ordered_and_typed (__main__.SyncSemanticsExtraTests.test_bridges_ordered_and_typed) ... ok
+test_duplicate_key_with_different_payload_replays_original (__main__.SyncSemanticsExtraTests.test_duplicate_key_with_different_payload_replays_original) ... ok
+test_findings_endpoint_rejects_get (__main__.SyncSemanticsExtraTests.test_findings_endpoint_rejects_get) ... ok
+test_idempotency_key_is_stored_on_the_row (__main__.SyncSemanticsExtraTests.test_idempotency_key_is_stored_on_the_row) ... ok
+test_severity_filter_state_survives_in_rendered_page (__main__.SyncSemanticsExtraTests.test_severity_filter_state_survives_in_rendered_page) ... ok
 test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors) ... ok
 test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... ok
 test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... ok
@@ -30,8 +37,8 @@ test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ...
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 0.136s
+Ran 30 tests in 0.148s
 
 OK
-bridges list p95_ms=0.93 median_ms=0.69
+bridges list p95_ms=1.19 median_ms=0.94
 exit_code: 0

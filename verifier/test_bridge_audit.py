@@ -291,5 +291,56 @@ class ResponsiveContractTests(unittest.TestCase):
         self.assertTrue("/api/v1/findings/" in JS, "findings endpoint missing")
 
 
+class SyncSemanticsExtraTests(unittest.TestCase):
+    def test_duplicate_key_with_different_payload_replays_original(self):
+        client = Client()
+        bridge_id = Bridge.objects.first().id
+        first = post_finding(
+            client,
+            {"bridge_id": bridge_id, "severity": "critical", "note": "Original note"},
+            key="verifier-key-replay",
+        )
+        self.assertEqual(first.status_code, 201)
+        replay = post_finding(
+            client,
+            {"bridge_id": bridge_id, "severity": "low", "note": "Changed note"},
+            key="verifier-key-replay",
+        )
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json()["id"], first.json()["id"])
+        stored = Finding.objects.get(idempotency_key="verifier-key-replay")
+        self.assertEqual(stored.note, "Original note")
+        self.assertEqual(stored.severity, "critical")
+
+    def test_idempotency_key_is_stored_on_the_row(self):
+        bridge_id = Bridge.objects.first().id
+        response = post_finding(
+            Client(),
+            {"bridge_id": bridge_id, "severity": "medium", "note": "Key storage probe"},
+            key="verifier-key-stored",
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(
+            Finding.objects.filter(
+                id=response.json()["id"], idempotency_key="verifier-key-stored"
+            ).exists()
+        )
+
+    def test_severity_filter_state_survives_in_rendered_page(self):
+        html = Client().get("/", {"severity": "high"}).content.decode("utf-8")
+        self.assertTrue('value="high" selected' in html or "value='high' selected" in html,
+                        "severity filter selection not rendered back")
+
+    def test_bridges_ordered_and_typed(self):
+        body = Client().get("/api/v1/bridges/").json()
+        ids = [row["id"] for row in body["results"]]
+        self.assertEqual(ids, sorted(ids))
+        self.assertTrue(all(isinstance(row["condition_score"], int) for row in body["results"]))
+        self.assertTrue(all(isinstance(row["open_findings"], int) for row in body["results"]))
+
+    def test_findings_endpoint_rejects_get(self):
+        self.assertEqual(Client().get("/api/v1/findings/").status_code, 405)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

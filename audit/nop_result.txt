@@ -1,9 +1,11 @@
 case: nop unmodified workspace
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.6YfxqcSYjQ/nop
-started_utc: 2026-12-28T17:36:57Z
-verifier target: /tmp/tmp.6YfxqcSYjQ/nop
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.B1sG6vMwE1/nop
+started_utc: 2026-12-28T17:39:10Z
+verifier target: /tmp/tmp.B1sG6vMwE1/nop
 verifier python: /tmp/venv19137/bin/python
-test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... ok
+test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.B1sG6vMwE1/nop/staticfiles/
+  mw_instance = middleware(adapted_handler)
+ok
 test_bridges_list_desktop_parity (__main__.FixtureAndDesktopParityTests.test_bridges_list_desktop_parity) ... ok
 test_bridges_list_p95_under_120ms (__main__.FixtureAndDesktopParityTests.test_bridges_list_p95_under_120ms) ... ok
 test_combined_filters (__main__.FixtureAndDesktopParityTests.test_combined_filters) ... ok
@@ -23,6 +25,11 @@ test_offline_queue_with_idempotency_header (__main__.ResponsiveContractTests.tes
 test_overflow_mask_alone_is_not_enough (__main__.ResponsiveContractTests.test_overflow_mask_alone_is_not_enough) ... ok
 test_table_reflows_to_cards (__main__.ResponsiveContractTests.test_table_reflows_to_cards) ... FAIL
 test_touch_targets_at_least_44px (__main__.ResponsiveContractTests.test_touch_targets_at_least_44px) ... FAIL
+test_bridges_ordered_and_typed (__main__.SyncSemanticsExtraTests.test_bridges_ordered_and_typed) ... ok
+test_duplicate_key_with_different_payload_replays_original (__main__.SyncSemanticsExtraTests.test_duplicate_key_with_different_payload_replays_original) ... FAIL
+test_findings_endpoint_rejects_get (__main__.SyncSemanticsExtraTests.test_findings_endpoint_rejects_get) ... ok
+test_idempotency_key_is_stored_on_the_row (__main__.SyncSemanticsExtraTests.test_idempotency_key_is_stored_on_the_row) ... FAIL
+test_severity_filter_state_survives_in_rendered_page (__main__.SyncSemanticsExtraTests.test_severity_filter_state_survives_in_rendered_page) ... FAIL
 test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors) ... FAIL
 test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... FAIL
 test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... FAIL
@@ -43,7 +50,7 @@ FAIL: test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_c
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 165, in test_concurrent_retries_store_one_row
     self.assertEqual(len({row_id for _, row_id in results}), 1, results)
-AssertionError: 6 != 1 : [(201, 73), (201, 77), (201, 78), (201, 74), (201, 75), (201, 76)]
+AssertionError: 6 != 1 : [(201, 74), (201, 76), (201, 73), (201, 78), (201, 75), (201, 77)]
 
 ======================================================================
 FAIL: test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays)
@@ -125,6 +132,30 @@ Traceback (most recent call last):
 AssertionError: Regex didn't match: 'min-height\\s*:\\s*(4[4-9]|[5-9]\\d|\\d{3,})px' not found in '/* Initial desktop only stylesheet.\n   Deliberate defects: fixed 1280px layout, 1100px table minimum,\n   28px controls, no breakpoints, no drawer behaviour. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n}\n'
 
 ======================================================================
+FAIL: test_duplicate_key_with_different_payload_replays_original (__main__.SyncSemanticsExtraTests.test_duplicate_key_with_different_payload_replays_original)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 309, in test_duplicate_key_with_different_payload_replays_original
+    self.assertEqual(replay.status_code, 200)
+AssertionError: 201 != 200
+
+======================================================================
+FAIL: test_idempotency_key_is_stored_on_the_row (__main__.SyncSemanticsExtraTests.test_idempotency_key_is_stored_on_the_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 323, in test_idempotency_key_is_stored_on_the_row
+    self.assertTrue(
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_severity_filter_state_survives_in_rendered_page (__main__.SyncSemanticsExtraTests.test_severity_filter_state_survives_in_rendered_page)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 331, in test_severity_filter_state_survives_in_rendered_page
+    self.assertTrue('value="high" selected' in html or "value='high' selected" in html,
+AssertionError: False is not true : severity filter selection not rendered back
+
+======================================================================
 FAIL: test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
@@ -152,7 +183,7 @@ Traceback (most recent call last):
     self.assert_rejected_422(response)
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 178, in assert_rejected_422
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 83, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 86, "duplicate": false}'
 
 ======================================================================
 FAIL: test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422)
@@ -175,8 +206,8 @@ Traceback (most recent call last):
 AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ----------------------------------------------------------------------
-Ran 25 tests in 0.140s
+Ran 30 tests in 0.143s
 
-FAILED (failures=16)
-bridges list p95_ms=0.80 median_ms=0.66
+FAILED (failures=19)
+bridges list p95_ms=1.01 median_ms=0.67
 exit_code: 1
