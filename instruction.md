@@ -1,0 +1,69 @@
+# Bridge inspection portal cross viewport adaptation
+
+## Starting point
+
+The `workspace/` directory holds a working desktop only Django 5 portal for a
+municipal bridge inspection programme. It lists 16 seeded bridges, 96 span
+checklists and 72 defect findings (deterministic seed 619137) and exposes two
+JSON endpoints. On a 1440x900 desktop it behaves. On a 768x1024 tablet and a
+390x844 phone the fixed width layout overflows horizontally, controls are too
+small to tap reliably, the sidebar cannot be collapsed, and defect findings
+queued while offline can be stored twice when a sync retry repeats.
+
+## Required outcome
+
+Adapt the portal so all of the following hold at the same time, without
+regressing the desktop review flow.
+
+1. Zero horizontal overflow at 1440x900, 768x1024 and 390x844. The defect
+   table reflows into a two column card grid at tablet width and stacked cards
+   at phone width. Masking overflow with a lone `overflow-x: hidden` rule does
+   not count; content and controls must remain reachable and unclipped.
+2. The sidebar collapses below 1024px into a drawer controlled by a button
+   that exposes `aria-expanded` and `aria-controls`. Pressing Escape closes
+   the drawer and returns `aria-expanded` to false.
+3. Every interactive control, including severity toggles, the drawer button
+   and the submit button, has a hit box of at least 44x44 CSS pixels.
+4. Defect findings recorded offline are queued on the device (localStorage or
+   IndexedDB) with a client generated key and flushed to
+   `POST /api/v1/findings/` carrying an `X-Idempotency-Key` header when
+   connectivity returns. Repeating the same key, including concurrent
+   retries, stores exactly one database row and returns the original finding.
+5. Invalid finding payloads are rejected with HTTP 422 and field level error
+   detail. A missing idempotency key is also a 422. Nothing is stored for a
+   rejected payload.
+6. District and severity filters supplied as URL query parameters keep
+   working and survive viewport changes, because filter state lives in the
+   URL rather than in layout dependent DOM state.
+7. Desktop parity: `GET /api/v1/bridges/` returns 200 with all seeded
+   bridges, the review table keeps its columns, and the list endpoint p95
+   latency stays under 120 ms in the verifier environment.
+
+## Data contract
+
+`GET /api/v1/bridges/` accepts optional `district` and `severity` query
+parameters and returns `{"count": n, "results": [...]}` where each result has
+`id`, `name`, `district`, `river`, `condition_score` and `open_findings`.
+
+`POST /api/v1/findings/` accepts JSON with `bridge_id`, `severity` (one of
+`low`, `medium`, `high`, `critical`) and `note`. A first submission returns
+201 with `{"id": ..., "duplicate": false}`. A repeat of the same
+`X-Idempotency-Key` returns 200 with the same `id` and `"duplicate": true`.
+
+## Verification
+
+Run `bash verifier/run_verifier.sh` against a candidate workspace. The
+verifier is behaviour only: it drives the HTTP endpoints through the Django
+test client and inspects the shipped CSS, JS and template for the geometry,
+touch target, drawer and offline queue contracts, accepting either media
+queries or container queries and either localStorage or IndexedDB queues.
+The unmodified workspace must fail. A correct adaptation must pass every
+check. `solution/solve.sh` applies one reference adaptation and
+`solution/alt_impl/apply_alt_impl.sh` applies a second, structurally
+different one; both pass the same verifier.
+
+## Constraints
+
+Zero GPL, AGPL, LGPL or MPL dependencies. Zero real personal data, zero real
+credentials, zero external network calls in the workspace. All fixtures are
+synthetic and generated from seed 619137.

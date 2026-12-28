@@ -1,0 +1,42 @@
+task_id: django-pg-bridge-audit-resp-19137
+title: Django and Postgres bridge inspection portal cross viewport adaptation
+category: B5
+difficulty: hard
+stack:
+  framework: Django 5.1.4
+  database: PostgreSQL 16
+  runtime: Python 3.12
+seed: 619137
+viewports:
+  - width: 1440
+    height: 900
+    role: desktop parity
+  - width: 768
+    height: 1024
+    role: tablet card reflow
+  - width: 390
+    height: 844
+    role: mobile stacked cards
+invariants:
+  horizontal_overflow: scrollWidth must not exceed clientWidth at any listed viewport
+  touch_target_min_px: 44
+  drawer_breakpoint_px: 1024
+  sync_header: X-Idempotency-Key
+  duplicate_sync_rows: 1
+  invalid_finding_status: 422
+  bridges_list_p95_ms_max: 120
+fixtures:
+  bridges: 16
+  span_checklists: 96
+  findings: 72
+entrypoints:
+  workspace: workspace/
+  reference_solution: solution/solve.sh
+  alternate_solution: solution/alt_impl/apply_alt_impl.sh
+  verifier: verifier/run_verifier.sh
+acceptance:
+  - AC1 complete task package with instruction, workspace, reference and verifier
+  - AC2 environment starts independently and reproduces from the deterministic seed
+  - AC3 verifier covers responsive geometry, touch targets, ARIA drawer, idempotent sync, regression and latency
+  - AC4 incomplete and cheating implementations fail while two distinct correct implementations pass
+  - AC5 provenance and licensing documentation with zero copyleft dependencies

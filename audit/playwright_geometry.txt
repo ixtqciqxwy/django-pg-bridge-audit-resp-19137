@@ -1,0 +1,20 @@
+playwright geometry, Chromium headless shell, three viewports
+command: python3 verifier/playwright_geometry.py <workspace-copy>
+case: nop
+{"scrollWidth": 1440, "clientWidth": 1440, "minTargetH": 28, "minTargetW": 52.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "1440x900"}
+{"scrollWidth": 1306, "clientWidth": 768, "minTargetH": 28, "minTargetW": 52.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "768x1024"}
+{"scrollWidth": 1306, "clientWidth": 390, "minTargetH": 28, "minTargetW": 52.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "390x844"}
+{"ok": false, "failures": ["1440x900 touch target height 28", "768x1024 horizontal overflow", "768x1024 touch target height 28", "768x1024 drawer toggle not visible", "390x844 horizontal overflow", "390x844 touch target height 28", "390x844 drawer toggle not visible"]}
+exit_code: 1
+case: ref
+{"scrollWidth": 1440, "clientWidth": 1440, "minTargetH": 44, "minTargetW": 69.34375, "drawerToggleVisible": false, "ariaExpanded": "false", "viewport": "1440x900"}
+{"scrollWidth": 768, "clientWidth": 768, "minTargetH": 44, "minTargetW": 73.53125, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "768x1024"}
+{"scrollWidth": 390, "clientWidth": 390, "minTargetH": 44, "minTargetW": 73.53125, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "390x844"}
+{"ok": true, "failures": []}
+exit_code: 0
+case: alt
+{"scrollWidth": 1440, "clientWidth": 1440, "minTargetH": 48, "minTargetW": 69.625, "drawerToggleVisible": false, "ariaExpanded": "false", "viewport": "1440x900"}
+{"scrollWidth": 768, "clientWidth": 768, "minTargetH": 48, "minTargetW": 83.703125, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "768x1024"}
+{"scrollWidth": 390, "clientWidth": 390, "minTargetH": 48, "minTargetW": 86, "drawerToggleVisible": true, "ariaExpanded": "false", "viewport": "390x844"}
+{"ok": true, "failures": []}
+exit_code: 0

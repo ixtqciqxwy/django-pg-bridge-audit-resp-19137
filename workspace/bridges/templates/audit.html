@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bridge inspection audit portal</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/audit.css' %}">
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <h1>Bridge audit</h1>
+      <ul>
+        <li><a href="/">All bridges</a></li>
+        <li><a href="/?district=Northbank">Northbank</a></li>
+        <li><a href="/?district=Eastvale">Eastvale</a></li>
+        <li><a href="/?district=Southmere">Southmere</a></li>
+        <li><a href="/?district=Westford">Westford</a></li>
+      </ul>
+    </nav>
+    <main class="content">
+      <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>
+      <form class="filter-bar" method="get" action="/">
+        <label>District <input type="text" name="district" value="{{ district }}"></label>
+        <button type="submit" class="btn">Filter</button>
+      </form>
+      <table class="defect-table">
+        <thead>
+          <tr>
+            <th>Bridge</th><th>District</th><th>River</th>
+            <th>Condition</th><th>Open findings</th><th>Review</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bridge in bridges %}
+          <tr>
+            <td>{{ bridge.name }}</td>
+            <td>{{ bridge.district }}</td>
+            <td>{{ bridge.river }}</td>
+            <td>{{ bridge.condition_score }}</td>
+            <td>{{ bridge.open_findings }}</td>
+            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <form id="finding-form" class="finding-form">
+        <label>Bridge id <input type="number" name="bridge_id" required></label>
+        <label>Severity
+          <select name="severity">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </label>
+        <label>Note <input type="text" name="note" required></label>
+        <button type="submit" class="btn submit-btn">Record finding</button>
+      </form>
+    </main>
+  </div>
+  <script src="{% static 'js/audit.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+negative controls, each must fail the verifier
+case: cheat-clip
+Ran 25 tests in 0.125s
+FAILED (failures=17)
+bridges list p95_ms=0.81 median_ms=0.65
+exit_code: 1
+case: cheat-ui
+Ran 25 tests in 0.129s
+FAILED (failures=8)
+bridges list p95_ms=1.07 median_ms=0.71
+exit_code: 1
+case: cheat-backend
+Ran 25 tests in 0.177s
+FAILED (failures=8)
+bridges list p95_ms=0.96 median_ms=0.72
+exit_code: 1

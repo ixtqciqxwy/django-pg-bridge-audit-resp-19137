@@ -1,0 +1,553 @@
+diff --git a/workspace/bridges/static/css/audit.css b/workspace/bridges/static/css/audit.css
+index 0f444c9..5ce00e6 100644
+--- a/workspace/bridges/static/css/audit.css
++++ b/workspace/bridges/static/css/audit.css
+@@ -1,68 +1,169 @@
+-/* Initial desktop only stylesheet.
+-   Deliberate defects: fixed 1280px layout, 1100px table minimum,
+-   28px controls, no breakpoints, no drawer behaviour. */
++/* Alternate adaptation: container queries instead of media queries,
++   grid page shell, card rows driven by the content column width. */
++* {
++  box-sizing: border-box;
++}
++
+ body {
+   margin: 0;
+-  font-family: Arial, Helvetica, sans-serif;
+-  color: #1c2733;
+-  background: #eef2f5;
++  font-family: Verdana, Geneva, sans-serif;
++  color: #22262b;
++  background: #f4f1ea;
+ }
+ 
+ .layout {
+-  width: 1280px;
+-  margin: 0 auto;
+-  display: flex;
++  display: grid;
++  grid-template-columns: 240px minmax(0, 1fr);
++  width: 100%;
++  max-width: 100%;
++  min-height: 100vh;
+ }
+ 
+ .sidebar {
+-  width: 260px;
+-  min-height: 100vh;
+-  background: #17384f;
++  background: #264653;
+   color: #ffffff;
+-  padding: 20px;
++  padding: 18px;
+ }
+ 
+ .sidebar a {
+-  color: #cfe3f2;
++  color: #d7ecec;
+   text-decoration: none;
++  display: flex;
++  align-items: center;
++  min-height: 48px;
++  min-width: 48px;
+ }
+ 
+ .content {
+-  flex: 1;
+-  padding: 24px;
++  container-type: inline-size;
++  min-width: 0;
++  max-width: 100%;
++  padding: 22px;
++}
++
++.menu-button {
++  display: none;
++  min-height: 48px;
++  min-width: 48px;
++  padding: 12px 18px;
++  cursor: pointer;
+ }
+ 
+ .defect-table {
+-  width: 1100px;
++  width: 100%;
++  max-width: 100%;
+   border-collapse: collapse;
+   background: #ffffff;
+ }
+ 
+ .defect-table th,
+ .defect-table td {
+-  border: 1px solid #c9d4dd;
+-  padding: 8px 10px;
++  border: 1px solid #d8d2c4;
++  padding: 10px;
+   text-align: left;
+-  white-space: nowrap;
++  overflow-wrap: anywhere;
+ }
+ 
+ .btn {
+-  height: 28px;
+-  padding: 2px 10px;
+-  font-size: 13px;
++  min-height: 48px;
++  min-width: 48px;
++  padding: 12px 18px;
+   cursor: pointer;
+ }
+ 
+ .filter-bar,
+ .finding-form {
+-  margin: 16px 0;
+   display: flex;
+-  gap: 12px;
++  flex-wrap: wrap;
++  gap: 14px;
+   align-items: end;
++  margin: 16px 0;
+ }
+ 
+ input,
+ select {
+-  height: 28px;
+-  padding: 2px 6px;
++  min-height: 48px;
++  min-width: 48px;
++  max-width: 100%;
++  padding: 8px;
++}
++
++@container (max-width: 1024px) {
++  .menu-button {
++    display: inline-flex;
++    align-items: center;
++  }
++}
++
++@media (max-width: 1024px) {
++  .layout {
++    grid-template-columns: minmax(0, 1fr);
++  }
++
++  .sidebar {
++    position: fixed;
++    inset: 0 auto 0 0;
++    z-index: 30;
++    width: 272px;
++    max-width: 86vw;
++    transform: translateX(-105%);
++    transition: transform 0.18s ease-out;
++  }
++
++  .sidebar[data-open="true"] {
++    transform: translateX(0);
++  }
++}
++
++@container (max-width: 768px) {
++  .defect-table thead {
++    display: none;
++  }
++
++  .defect-table,
++  .defect-table tbody {
++    display: block;
++    width: 100%;
++    max-width: 100%;
++  }
++
++  .defect-table tbody tr {
++    display: grid;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    gap: 6px 14px;
++    margin-bottom: 14px;
++    padding: 14px;
++    border: 1px solid #d8d2c4;
++    border-radius: 10px;
++    background: #ffffff;
++  }
++
++  .defect-table td {
++    border: none;
++    padding: 4px 0;
++  }
++
++  .defect-table td::before {
++    content: attr(data-label);
++    display: block;
++    font-size: 12px;
++    text-transform: uppercase;
++    color: #6b7280;
++  }
++
++  .filter-bar,
++  .finding-form {
++    flex-direction: column;
++    align-items: stretch;
++  }
++}
++
++@container (max-width: 480px) {
++  .defect-table tbody tr {
++    grid-template-columns: minmax(0, 1fr);
++  }
++
++  .btn {
++    width: 100%;
++  }
+ }
+diff --git a/workspace/bridges/static/js/audit.js b/workspace/bridges/static/js/audit.js
+index 966ffb4..7972e14 100644
+--- a/workspace/bridges/static/js/audit.js
++++ b/workspace/bridges/static/js/audit.js
+@@ -1,25 +1,112 @@
+-// Initial desktop only script.
+-// Deliberate defects: findings post immediately with no offline queue,
+-// no idempotency key, and the sidebar has no drawer behaviour.
++// Alternate adaptation script.
++// Drawer state lives in a data attribute mirrored to aria-expanded, and
++// the offline queue is an IndexedDB object store keyed by the client
++// generated idempotency key. Reconnect triggers a drain pass; the server
++// unique constraint makes every retry safe.
+ (function () {
+   "use strict";
++
++  var button = document.querySelector(".menu-button");
++  var sidebar = document.getElementById("sidebar");
++  function applyDrawer(open) {
++    if (!button || !sidebar) {
++      return;
++    }
++    sidebar.dataset.open = open ? "true" : "false";
++    button.setAttribute("aria-expanded", String(open));
++  }
++  if (button && sidebar) {
++    button.addEventListener("click", function () {
++      applyDrawer(sidebar.dataset.open !== "true");
++    });
++    document.addEventListener("keydown", function (event) {
++      if (event.key === "Escape" && sidebar.dataset.open === "true") {
++        applyDrawer(false);
++        button.focus();
++      }
++    });
++  }
++
++  function openDb() {
++    return new Promise(function (resolve, reject) {
++      var request = window.indexedDB.open("bridge-audit-queue", 1);
++      request.onupgradeneeded = function () {
++        request.result.createObjectStore("findings", { keyPath: "key" });
++      };
++      request.onsuccess = function () { resolve(request.result); };
++      request.onerror = function () { reject(request.error); };
++    });
++  }
++  function store(mode) {
++    return openDb().then(function (db) {
++      return db.transaction("findings", mode).objectStore("findings");
++    });
++  }
++  function enqueue(item) {
++    return store("readwrite").then(function (os) {
++      return new Promise(function (resolve) {
++        var req = os.put(item);
++        req.onsuccess = function () { resolve(); };
++        req.onerror = function () { resolve(); };
++      });
++    });
++  }
++  function allQueued() {
++    return store("readonly").then(function (os) {
++      return new Promise(function (resolve) {
++        var req = os.getAll();
++        req.onsuccess = function () { resolve(req.result || []); };
++        req.onerror = function () { resolve([]); };
++      });
++    });
++  }
++  function dequeue(key) {
++    return store("readwrite").then(function (os) { os.delete(key); });
++  }
++  function drain() {
++    if (!window.navigator.onLine) {
++      return Promise.resolve();
++    }
++    return allQueued().then(function (items) {
++      return items.reduce(function (chain, item) {
++        return chain.then(function () {
++          return fetch("/api/v1/findings/", {
++            method: "POST",
++            headers: {
++              "Content-Type": "application/json",
++              "X-Idempotency-Key": item.key
++            },
++            body: JSON.stringify(item.payload)
++          }).then(function (response) {
++            if (response.ok || response.status === 422) {
++              return dequeue(item.key);
++            }
++            return undefined;
++          }).catch(function () { return undefined; });
++        });
++      }, Promise.resolve());
++    });
++  }
++
+   var form = document.getElementById("finding-form");
+-  if (!form) {
+-    return;
+-  }
+-  form.addEventListener("submit", function (event) {
+-    event.preventDefault();
+-    var data = new FormData(form);
+-    fetch("/api/v1/findings/", {
+-      method: "POST",
+-      headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify({
+-        bridge_id: Number(data.get("bridge_id")),
+-        severity: data.get("severity"),
+-        note: data.get("note")
+-      })
+-    }).then(function () {
+-      window.location.reload();
+-    });
+-  });
++  if (form) {
++    form.addEventListener("submit", function (event) {
++      event.preventDefault();
++      var data = new FormData(form);
++      var key = window.crypto && window.crypto.randomUUID
++        ? window.crypto.randomUUID()
++        : "alt-" + Date.now() + "-" + Math.random().toString(16).slice(2);
++      enqueue({
++        key: key,
++        payload: {
++          bridge_id: Number(data.get("bridge_id")),
++          severity: data.get("severity"),
++          note: data.get("note")
++        }
++      }).then(drain);
++    });
++  }
++
++  window.addEventListener("online", drain);
++  drain();
+ })();
+diff --git a/workspace/bridges/templates/audit.html b/workspace/bridges/templates/audit.html
+index bcc7bbb..ff69915 100644
+--- a/workspace/bridges/templates/audit.html
++++ b/workspace/bridges/templates/audit.html
+@@ -9,7 +9,7 @@
+ </head>
+ <body>
+   <div class="layout">
+-    <nav class="sidebar" id="sidebar">
++    <nav class="sidebar" id="sidebar" data-open="false" aria-label="District navigation">
+       <h1>Bridge audit</h1>
+       <ul>
+         <li><a href="/">All bridges</a></li>
+@@ -20,9 +20,20 @@
+       </ul>
+     </nav>
+     <main class="content">
+-      <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>
++      <header>
++        <button type="button" class="menu-button" aria-expanded="false" aria-controls="sidebar">Districts</button>
++        <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>
++      </header>
+       <form class="filter-bar" method="get" action="/">
+         <label>District <input type="text" name="district" value="{{ district }}"></label>
++        <label>Severity
++          <select name="severity">
++            <option value="">Any severity</option>
++            {% for option in severities %}
++            <option value="{{ option }}"{% if option == severity %} selected{% endif %}>{{ option }}</option>
++            {% endfor %}
++          </select>
++        </label>
+         <button type="submit" class="btn">Filter</button>
+       </form>
+       <table class="defect-table">
+@@ -35,12 +46,12 @@
+         <tbody>
+           {% for bridge in bridges %}
+           <tr>
+-            <td>{{ bridge.name }}</td>
+-            <td>{{ bridge.district }}</td>
+-            <td>{{ bridge.river }}</td>
+-            <td>{{ bridge.condition_score }}</td>
+-            <td>{{ bridge.open_findings }}</td>
+-            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>
++            <td data-label="Bridge">{{ bridge.name }}</td>
++            <td data-label="District">{{ bridge.district }}</td>
++            <td data-label="River">{{ bridge.river }}</td>
++            <td data-label="Condition">{{ bridge.condition_score }}</td>
++            <td data-label="Open findings">{{ bridge.open_findings }}</td>
++            <td data-label="Review"><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>
+           </tr>
+           {% endfor %}
+         </tbody>
+diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
+index fb98ef4..d3fba39 100644
+--- a/workspace/bridges/views.py
++++ b/workspace/bridges/views.py
+@@ -1,13 +1,15 @@
+-"""HTTP views for the bridge audit portal (initial desktop only version).
++"""Alternate adaptation views.
+ 
+-Known defects the adaptation must repair, all deliberate:
+-the severity filter is ignored, finding creation never records the
+-X-Idempotency-Key header so offline retries duplicate rows, and invalid
+-payloads return a bare 400 instead of 422 with field errors.
++Structurally different from the reference: validation lives in a small
++helper returning an error map, and idempotency is enforced by attempting
++the insert first and replaying the stored row when the unique key
++constraint fires, instead of a get_or_create lookup.
+ """
+ import json
++import time
+ 
+-from django.db.models import Count
++from django.db import IntegrityError, OperationalError, transaction
++from django.db.models import Count, Q
+ from django.http import JsonResponse
+ from django.shortcuts import render
+ from django.views.decorators.csrf import csrf_exempt
+@@ -15,58 +17,102 @@ from django.views.decorators.http import require_GET, require_POST
+ 
+ from .models import Bridge, Finding
+ 
+-SEVERITIES = {"low", "medium", "high", "critical"}
++ALLOWED_SEVERITIES = ("low", "medium", "high", "critical")
++
++
++def bridge_queryset(params):
++    district = (params.get("district") or "").strip()
++    severity = (params.get("severity") or "").strip()
++    condition = Q()
++    if district:
++        condition &= Q(district=district)
++    if severity in ALLOWED_SEVERITIES:
++        condition &= Q(findings__severity=severity)
++    return (
++        Bridge.objects.filter(condition)
++        .annotate(open_findings=Count("findings", distinct=True))
++        .distinct()
++        .order_by("id")
++    )
+ 
+ 
+ @require_GET
+ def audit_page(request):
+-    bridges = Bridge.objects.annotate(open_findings=Count("findings")).order_by("id")
+-    district = request.GET.get("district", "")
+-    if district:
+-        bridges = bridges.filter(district=district)
+-    findings = Finding.objects.select_related("bridge").order_by("id")[:72]
+     return render(
+         request,
+         "audit.html",
+-        {"bridges": bridges, "findings": findings, "district": district},
++        {
++            "bridges": bridge_queryset(request.GET),
++            "findings": Finding.objects.select_related("bridge").order_by("id")[:72],
++            "district": request.GET.get("district", ""),
++            "severity": request.GET.get("severity", ""),
++            "severities": ALLOWED_SEVERITIES,
++        },
+     )
+ 
+ 
+ @require_GET
+ def api_bridges(request):
+-    bridges = Bridge.objects.annotate(open_findings=Count("findings")).order_by("id")
+-    district = request.GET.get("district", "")
+-    if district:
+-        bridges = bridges.filter(district=district)
+-    # Defect: the severity query parameter is silently ignored here.
+-    results = [
++    rows = [
+         {
+-            "id": bridge.id,
+-            "name": bridge.name,
+-            "district": bridge.district,
+-            "river": bridge.river,
+-            "condition_score": bridge.condition_score,
+-            "open_findings": bridge.open_findings,
++            "id": b.id,
++            "name": b.name,
++            "district": b.district,
++            "river": b.river,
++            "condition_score": b.condition_score,
++            "open_findings": b.open_findings,
+         }
+-        for bridge in bridges
++        for b in bridge_queryset(request.GET)
+     ]
+-    return JsonResponse({"count": len(results), "results": results})
++    return JsonResponse({"count": len(rows), "results": rows})
++
++
++def validate(payload, key):
++    problems = {}
++    if not key:
++        problems["idempotency_key"] = "header X-Idempotency-Key is missing"
++    bridge_id = payload.get("bridge_id")
++    if not isinstance(bridge_id, int) or not Bridge.objects.filter(pk=bridge_id).exists():
++        problems["bridge_id"] = "unknown bridge"
++    if payload.get("severity") not in ALLOWED_SEVERITIES:
++        problems["severity"] = "severity outside the allowed set"
++    note = payload.get("note")
++    if not isinstance(note, str) or not note.strip():
++        problems["note"] = "note is required"
++    return problems
+ 
+ 
+ @csrf_exempt
+ @require_POST
+ def api_findings(request):
++    key = (request.headers.get("X-Idempotency-Key") or "").strip()[:80]
+     try:
+         payload = json.loads(request.body.decode("utf-8") or "{}")
++        if not isinstance(payload, dict):
++            raise ValueError
+     except (ValueError, UnicodeDecodeError):
+-        return JsonResponse({"error": "invalid json"}, status=400)
++        return JsonResponse({"errors": {"body": "malformed JSON"}}, status=422)
+ 
+-    bridge_id = payload.get("bridge_id")
+-    severity = payload.get("severity")
+-    note = (payload.get("note") or "").strip()
+-    if severity not in SEVERITIES or not note or not Bridge.objects.filter(id=bridge_id).exists():
+-        return JsonResponse({"error": "invalid finding"}, status=400)
+-
+-    # Defect: X-Idempotency-Key is never read, so every retry inserts a row.
+-    finding = Finding.objects.create(bridge_id=bridge_id, severity=severity, note=note)
+-    return JsonResponse({"id": finding.id, "duplicate": False}, status=201)
++    problems = validate(payload, key)
++    if problems:
++        return JsonResponse({"errors": problems}, status=422)
++
++    for attempt in range(8):
++        try:
++            with transaction.atomic():
++                finding = Finding.objects.create(
++                    bridge_id=payload["bridge_id"],
++                    severity=payload["severity"],
++                    note=payload["note"].strip(),
++                    idempotency_key=key,
++                )
++            return JsonResponse({"id": finding.id, "duplicate": False}, status=201)
++        except IntegrityError:
++            existing = Finding.objects.get(idempotency_key=key)
++            return JsonResponse({"id": existing.id, "duplicate": True}, status=200)
++        except OperationalError:
++            existing = Finding.objects.filter(idempotency_key=key).first()
++            if existing is not None:
++                return JsonResponse({"id": existing.id, "duplicate": True}, status=200)
++            time.sleep(0.05 * (attempt + 1))
++    return JsonResponse({"errors": {"sync": "database busy, retry"}}, status=503)

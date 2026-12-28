@@ -1,0 +1,37 @@
+case: oracle reference adaptation
+command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.6YfxqcSYjQ/oracle
+started_utc: 2026-12-28T17:36:58Z
+verifier target: /tmp/tmp.6YfxqcSYjQ/oracle
+verifier python: /tmp/venv19137/bin/python
+test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... ok
+test_bridges_list_desktop_parity (__main__.FixtureAndDesktopParityTests.test_bridges_list_desktop_parity) ... ok
+test_bridges_list_p95_under_120ms (__main__.FixtureAndDesktopParityTests.test_bridges_list_p95_under_120ms) ... ok
+test_combined_filters (__main__.FixtureAndDesktopParityTests.test_combined_filters) ... ok
+test_district_filter (__main__.FixtureAndDesktopParityTests.test_district_filter) ... ok
+test_seed_counts_are_deterministic (__main__.FixtureAndDesktopParityTests.test_seed_counts_are_deterministic) ... ok
+test_seed_rerun_is_idempotent (__main__.FixtureAndDesktopParityTests.test_seed_rerun_is_idempotent) ... ok
+test_severity_filter_actually_filters (__main__.FixtureAndDesktopParityTests.test_severity_filter_actually_filters) ... ok
+test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_concurrent_retries_store_one_row) ... ok
+test_different_key_creates_new_row (__main__.IdempotentSyncTests.test_different_key_creates_new_row) ... ok
+test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays) ... ok
+test_breakpoints_cover_drawer_and_card_widths (__main__.ResponsiveContractTests.test_breakpoints_cover_drawer_and_card_widths) ... ok
+test_drawer_aria_markup (__main__.ResponsiveContractTests.test_drawer_aria_markup) ... ok
+test_drawer_js_escape_and_aria_toggle (__main__.ResponsiveContractTests.test_drawer_js_escape_and_aria_toggle) ... ok
+test_fluid_sizing_primitives (__main__.ResponsiveContractTests.test_fluid_sizing_primitives) ... ok
+test_no_fixed_wide_layout (__main__.ResponsiveContractTests.test_no_fixed_wide_layout) ... ok
+test_offline_queue_with_idempotency_header (__main__.ResponsiveContractTests.test_offline_queue_with_idempotency_header) ... ok
+test_overflow_mask_alone_is_not_enough (__main__.ResponsiveContractTests.test_overflow_mask_alone_is_not_enough) ... ok
+test_table_reflows_to_cards (__main__.ResponsiveContractTests.test_table_reflows_to_cards) ... ok
+test_touch_targets_at_least_44px (__main__.ResponsiveContractTests.test_touch_targets_at_least_44px) ... ok
+test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors) ... ok
+test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... ok
+test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... ok
+test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ... ok
+test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.136s
+
+OK
+bridges list p95_ms=0.93 median_ms=0.69
+exit_code: 0

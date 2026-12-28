@@ -1,0 +1,20 @@
+compliance scan 2026-12-28T17:37:01Z
+pinned runtime requirements:
+django==5.1.4
+gunicorn==23.0.0
+whitenoise==6.8.2
+pg8000==1.31.2
+django-pg8000==0.0.5
+pinned verifier requirements:
+pytest==8.3.4
+playwright==1.49.1
+copyleft licence strings in dependency pins (expect none):
+none found
+spdx inventory copyleft count:
+dependencies: 9 copyleft: 0
+secret pattern scan over repository text files (expect none):
+none found
+seed determinism markers:
+workspace/bridges/seed_data.py:1:"""Deterministic synthetic fixtures, seed 619137.
+workspace/bridges/seed_data.py:12:SEED = 619137
+task.yaml:9:seed: 619137
