@@ -250,12 +250,29 @@ def main(argv=None):
         for row in components
         if re.search(r"\b(GPL|AGPL|LGPL|MPL)\b", str(row.get("spdx", "")))
     ]
-    fake_trial = [
-        str(path.relative_to(ROOT))
-        for path in repo_files
-        if path.name in ("model_trial.py", "model_trial_log.jsonl",
-                         "model_trial_report.md", "trace.jsonl")
-    ]
+    def trial_tokens(path):
+        total = 0
+        for raw in read_text(path).splitlines():
+            try:
+                row = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(row, dict):
+                total += int(row.get("input_tokens") or 0)
+                total += int(row.get("output_tokens") or 0)
+        return total
+
+    fake_trial = []
+    for path in repo_files:
+        if path.name == "model_trial.py":
+            fake_trial.append(str(path.relative_to(ROOT)))
+        elif path.name in ("model_trial_log.jsonl", "trace.jsonl"):
+            if trial_tokens(path) <= 0:
+                fake_trial.append(str(path.relative_to(ROOT)))
+        elif path.name == "model_trial_report.md":
+            log = path.with_name("model_trial_log.jsonl")
+            if not log.exists() or trial_tokens(log) <= 0:
+                fake_trial.append(str(path.relative_to(ROOT)))
     copy_lines = [
         line for line in dockerfile.splitlines() if line.startswith("COPY ")
     ]

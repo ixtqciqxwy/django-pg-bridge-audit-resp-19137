@@ -1,0 +1,898 @@
+diff --git a/workspace/bridges/health.py b/workspace/bridges/health.py
+index 7c1348c..1698add 100644
+--- a/workspace/bridges/health.py
++++ b/workspace/bridges/health.py
+@@ -1,10 +1,4 @@
+-"""Liveness and readiness probes for the container stack.
+-
+-The compose healthcheck and the load balancer both need a cheap answer
+-that distinguishes a dead process from a live process whose database is
+-unreachable. Readiness runs one round trip query and reports the register
+-counts, so an empty database is visible before traffic arrives.
+-"""
++"""Liveness and readiness probes for the container stack."""
+ 
+ import os
+ import time
+@@ -27,23 +21,26 @@ def database_round_trip():
+ 
+ 
+ def cache_round_trip():
+-    """Write and read back a probe key on the live Redis cache."""
++    """Write and read an independent probe key on the live Redis cache."""
+     import redis
+ 
+     client = redis.Redis(
+-        host=os.environ["REDIS_HOST"],
++        host=os.environ.get("REDIS_HOST") or "cache",
+         port=int(os.environ.get("REDIS_PORT", "6379")),
+         socket_connect_timeout=2,
+         socket_timeout=2,
+         decode_responses=True,
+     )
+-    key = "bridge:health:probe"
++    key = f"bridge:health:probe:{uuid.uuid4().hex}"
+     value = uuid.uuid4().hex
+     started = time.perf_counter()
+-    client.set(key, value, ex=30)
+-    stored = client.get(key)
+-    latency_ms = round((time.perf_counter() - started) * 1000, 2)
+-    return {"ok": stored == value, "latency_ms": latency_ms}
++    try:
++        written = client.set(key, value, ex=30)
++        stored = client.get(key)
++        latency_ms = round((time.perf_counter() - started) * 1000, 2)
++        return {"ok": bool(written and stored == value), "latency_ms": latency_ms}
++    finally:
++        client.close()
+ 
+ 
+ def pending_migrations():
+@@ -68,18 +65,17 @@ def readiness_payload():
+     checks = {}
+     try:
+         checks["database"] = database_round_trip()
+-    except Exception as error:  # probe must report, never raise
++    except Exception as error:
+         checks["database"] = {"ok": False, "error": type(error).__name__}
+     try:
+         pending = pending_migrations()
+         checks["migrations"] = {"ok": not pending, "pending": pending}
+     except Exception as error:
+         checks["migrations"] = {"ok": False, "error": type(error).__name__}
+-    if os.environ.get("REDIS_HOST"):
+-        try:
+-            checks["cache"] = cache_round_trip()
+-        except Exception as error:  # probe must report, never raise
+-            checks["cache"] = {"ok": False, "error": type(error).__name__}
++    try:
++        checks["cache"] = cache_round_trip()
++    except Exception as error:
++        checks["cache"] = {"ok": False, "error": type(error).__name__}
+     counts = {}
+     if checks["database"]["ok"]:
+         try:
+diff --git a/workspace/bridges/models.py b/workspace/bridges/models.py
+index 93e2cbc..44ad4f5 100644
+--- a/workspace/bridges/models.py
++++ b/workspace/bridges/models.py
+@@ -10,13 +10,14 @@ records programme activity such as exports and import checks.
+ from django.core.validators import MaxValueValidator, MinValueValidator
+ from django.db import models
+ 
+-from . import apps, context, middleware, seed_data, urls
+ from .domain import CHECKLIST_STATUSES, ELEMENTS, EVENT_KINDS
+ from .domain import SEVERITIES as SEVERITY_NAMES
+ 
+ 
+ def runtime_modules():
+-    """Runtime modules wired into the register package entry point."""
++    """Resolve runtime modules after Django has registered the models."""
++    from . import apps, context, middleware, seed_data, urls
++
+     assert apps.BridgesConfig.name == "bridges"
+     assert callable(context.portal_context)
+     assert middleware.HEADER_REQUEST_ID == "X-Request-Id"
+diff --git a/workspace/bridges/services.py b/workspace/bridges/services.py
+index 1d80fed..be30b1c 100644
+--- a/workspace/bridges/services.py
++++ b/workspace/bridges/services.py
+@@ -1,41 +1,131 @@
+-"""Write side services for the inspection register.
+-
+-Views delegate write operations here so the portal form, the JSON endpoint and
+-management commands share one creation path, one activity log entry and
+-one note normalisation rule. Reads stay in the query and reporting
+-modules; this module owns the writes.
+-"""
++"""Transactional write services for the inspection register."""
+ 
++from django.core.exceptions import ValidationError
+ from django.db import transaction
+ 
+ from .audit_log import record_event
++from .domain import SEVERITIES
+ from .formatting import truncate_note
+-from .models import Finding, SpanChecklist
++from .models import Bridge, Finding, SpanChecklist
+ 
+ 
+ def normalise_note(note):
+-    """Trim surrounding whitespace from a finding note for storage."""
+-    return str(note).strip()
++    """Validate and trim a note without truncating its stored text."""
++    if not isinstance(note, str) or not note.strip():
++        raise ValidationError({"note": "A non-empty string is required."})
++    if "\x00" in note:
++        raise ValidationError({"note": "A note cannot contain a null character."})
++    try:
++        note.encode("utf-8")
++    except UnicodeEncodeError as error:
++        raise ValidationError({"note": "Invalid Unicode text."}) from error
++    return note.strip()
++
++
++def _validate_key(key):
++    if not isinstance(key, str) or not key.strip():
++        raise ValidationError({"idempotency_key": "An idempotency key is required."})
++    if len(key) > 80 or "\x00" in key:
++        raise ValidationError({"idempotency_key": "Invalid key. Maximum length is 80 characters."})
++    return key
++
++
++def _valid_id(value):
++    return type(value) is int and 0 < value <= 9223372036854775807
++
++
++def _write_finding(bridge, severity, note, checklist, actor, idempotency_key):
++    values = {
++        "bridge": bridge,
++        "checklist": checklist,
++        "severity": severity,
++        "note": note,
++    }
++    if idempotency_key is None:
++        finding = Finding.objects.create(**values)
++        created = True
++    else:
++        finding, created = Finding.objects.get_or_create(
++            idempotency_key=idempotency_key,
++            defaults=values,
++        )
++    if created:
++        record_event(
++            "finding_recorded",
++            f"{severity} finding on {bridge.name}: {truncate_note(finding.note, 80)}",
++            bridge=bridge,
++            actor=actor,
++        )
++    return finding, created
+ 
+ 
+ @transaction.atomic
+-def record_finding(bridge, severity, note, checklist=None, actor="portal"):
+-    """Create one finding and its activity log entry in a transaction."""
+-    finding = Finding.objects.create(
+-        bridge=bridge,
+-        checklist=checklist,
+-        severity=severity,
+-        note=normalise_note(note),
+-    )
+-    record_event(
+-        "finding_recorded",
+-        f"{severity} finding on {bridge.name}: {truncate_note(finding.note, 80)}",
+-        bridge=bridge,
+-        actor=actor,
++def record_finding(bridge, severity, note, checklist=None, actor="portal", idempotency_key=None):
++    """Record a finding while preserving the existing model-returning interface."""
++    errors = {}
++    if not isinstance(severity, str) or severity not in SEVERITIES:
++        errors["severity"] = "Choose low, medium, high or critical."
++    if not isinstance(bridge, Bridge) or bridge.pk is None:
++        errors["bridge_id"] = "An existing bridge is required."
++    if checklist is not None and (
++        not isinstance(checklist, SpanChecklist)
++        or checklist.pk is None
++        or checklist.bridge_id != getattr(bridge, "pk", None)
++    ):
++        errors["checklist_id"] = "The checklist must belong to the selected bridge."
++    if errors:
++        raise ValidationError(errors)
++    note = normalise_note(note)
++    if idempotency_key is not None:
++        idempotency_key = _validate_key(idempotency_key)
++    finding, _created = _write_finding(
++        bridge, severity, note, checklist, actor, idempotency_key
+     )
+     return finding
+ 
+ 
++@transaction.atomic
++def submit_finding(payload, idempotency_key, actor="portal"):
++    """Validate an API submission before replay and return (finding, created)."""
++    errors = {}
++    try:
++        key = _validate_key(idempotency_key)
++    except ValidationError as error:
++        errors.update(error.message_dict)
++    if not isinstance(payload, dict):
++        errors["payload"] = "A JSON object is required."
++        raise ValidationError(errors)
++
++    bridge_id = payload.get("bridge_id")
++    bridge = None
++    if _valid_id(bridge_id):
++        bridge = Bridge.objects.filter(pk=bridge_id).first()
++    if bridge is None:
++        errors["bridge_id"] = "An integer identifying an existing bridge is required."
++
++    severity = payload.get("severity")
++    if not isinstance(severity, str) or severity not in SEVERITIES:
++        errors["severity"] = "Choose low, medium, high or critical."
++    try:
++        note = normalise_note(payload.get("note"))
++    except ValidationError as error:
++        errors.update(error.message_dict)
++
++    checklist = None
++    if "checklist_id" in payload:
++        checklist_id = payload["checklist_id"]
++        if _valid_id(checklist_id) and bridge is not None:
++            checklist = SpanChecklist.objects.filter(
++                pk=checklist_id, bridge_id=bridge.pk
++            ).first()
++        if checklist is None:
++            errors["checklist_id"] = "An integer identifying a checklist on this bridge is required."
++
++    if errors:
++        raise ValidationError(errors)
++    return _write_finding(bridge, severity, note, checklist, actor, key)
++
++
+ @transaction.atomic
+ def set_checklist_status(checklist, status, actor="portal"):
+     """Move a span checklist to a new inspection status with logging."""
+diff --git a/workspace/bridges/static/js/audit.js b/workspace/bridges/static/js/audit.js
+index 3041b8a..5190314 100644
+--- a/workspace/bridges/static/js/audit.js
++++ b/workspace/bridges/static/js/audit.js
+@@ -1,72 +1,571 @@
+-// Bridge inspection portal interactions for the desktop review flow.
+ (function () {
+-  "use strict";
++  'use strict';
+ 
+-  var form = document.getElementById("finding-form");
+-  var status = document.getElementById("form-status");
++  function initialise() {
++    const form = document.getElementById('finding-form');
++    const sidebar = document.querySelector('.sidebar');
++    const storageKey = 'bridge-inspection.findings.v1';
++    const mobile = window.matchMedia('(max-width: 1023px)');
++    let status = document.getElementById('form-status');
++    let flushing = false;
++    let retryTimer = null;
++    let attempts = 0;
+ 
+-  function announce(message) {
+-    if (status) {
++    if (!status) {
++      status = document.createElement('p');
++      status.id = 'form-status';
++      (form || document.querySelector('main') || document.body).appendChild(status);
++    }
++    status.setAttribute('role', 'status');
++    status.setAttribute('aria-live', 'polite');
++    status.setAttribute('aria-atomic', 'true');
++
++    function announce(message) {
+       status.textContent = message;
+     }
+-  }
+ 
+-  function submitFinding(event) {
+-    event.preventDefault();
+-    var data = new FormData(form);
+-    announce("Recording finding...");
+-    fetch("/api/v1/findings/", {
+-      method: "POST",
+-      headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify({
+-        bridge_id: Number(data.get("bridge_id")),
+-        severity: data.get("severity"),
+-        note: data.get("note")
+-      })
+-    }).then(function (response) {
+-      if (response.ok) {
+-        announce("Finding recorded.");
+-        window.location.reload();
+-      } else {
+-        announce("Finding could not be recorded. Check the values and retry.");
+-      }
+-    }).catch(function () {
+-      announce("Network error while recording the finding.");
+-    });
+-  }
++    let viewport = document.querySelector('meta[name="viewport"]');
++    if (!viewport) {
++      viewport = document.createElement('meta');
++      viewport.name = 'viewport';
++      document.head.appendChild(viewport);
++    }
++    viewport.content = 'width=device-width, initial-scale=1';
+ 
+-  if (form) {
+-    form.addEventListener("submit", submitFinding);
+-  }
++    const style = document.createElement('style');
++    style.textContent = `
++      *, *::before, *::after { box-sizing: border-box; }
++      html, body { min-width: 0 !important; max-width: 100%; }
++      body { margin: 0; overflow-wrap: anywhere; }
++      main, section, article, aside, form, fieldset, div, header, footer, nav {
++        min-width: 0 !important;
++        max-width: 100%;
++      }
++      img, svg, canvas, video { max-width: 100%; }
++      button, input:not([type=hidden]), select, textarea, a[href],
++      .severity-toggle, #drawer-toggle, #drawer-close, [role=button] {
++        min-width: 44px !important;
++        min-height: 44px !important;
++        max-width: 100%;
++        touch-action: manipulation;
++      }
++      button, a[href], [role=button] {
++        display: inline-flex;
++        align-items: center;
++        justify-content: center;
++        white-space: normal;
++        overflow-wrap: anywhere;
++      }
++      button, select, input, textarea { font: inherit; }
++      textarea { resize: vertical; }
++      table { max-width: 100%; }
++      th, td { overflow-wrap: anywhere; white-space: normal; }
++      :focus-visible { outline: 3px solid #087ac1; outline-offset: 2px; }
++      #drawer-toggle, #drawer-close { display: none; }
++      #form-status { overflow-wrap: anywhere; }
++      @media (max-width: 1023px) {
++        html, body, body > div, main, section, article, header, footer,
++        .layout, .shell, .app-shell, .page, .content, .container, .workspace,
++        .main-content, .review-panel, .table-wrap, .table-wrapper {
++          width: 100% !important;
++          max-width: 100% !important;
++          min-width: 0 !important;
++          margin-inline: 0 !important;
++          grid-template-columns: minmax(0, 1fr) !important;
++        }
++        main { padding: 16px !important; }
++        form, .filters, .toolbar, .actions, .form-row, header {
++          flex-wrap: wrap !important;
++          gap: 8px;
++          height: auto !important;
++        }
++        form > *, .filters > *, .toolbar > *, .actions > * {
++          max-width: 100% !important;
++          min-width: 0;
++        }
++        input:not([type=hidden]), select, textarea { max-width: 100% !important; }
++        #drawer-toggle, #drawer-close { display: inline-flex; padding: 10px 14px; }
++        #drawer-toggle { margin: 8px; }
++        .sidebar {
++          position: fixed !important;
++          inset: 0 auto 0 0 !important;
++          z-index: 1000;
++          width: min(320px, 90vw) !important;
++          max-width: 100% !important;
++          height: 100vh !important;
++          height: 100dvh !important;
++          margin: 0 !important;
++          padding: 16px !important;
++          overflow-y: auto;
++          background: #fff;
++          color: #172638;
++          box-shadow: 0 0 24px #0004;
++          transition: transform 180ms ease;
++        }
++        .sidebar:not(.drawer-open) { display: none !important; }
++        .sidebar.drawer-open { display: block !important; transform: translateX(0); }
++        .sidebar a { color: inherit; }
++        body.drawer-active { overflow: hidden; }
++        table.review-cards, table.review-cards tbody,
++        table.review-cards tr, table.review-cards td {
++          width: 100% !important;
++          max-width: 100% !important;
++          min-width: 0 !important;
++          height: auto !important;
++          white-space: normal !important;
++        }
++        table.review-cards { display: block; }
++        table.review-cards thead {
++          position: absolute;
++          width: 1px;
++          height: 1px;
++          padding: 0;
++          clip-path: inset(50%);
++          overflow: hidden;
++        }
++        table.review-cards tbody {
++          display: grid;
++          grid-template-columns: repeat(2, minmax(0, 1fr));
++          gap: 16px;
++        }
++        table.review-cards tbody tr {
++          display: block;
++          border: 1px solid #9baab9;
++          border-radius: 8px;
++          padding: 12px;
++          break-inside: avoid;
++        }
++        table.review-cards tbody td, table.review-cards tbody th {
++          display: grid;
++          grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
++          align-items: center;
++          gap: 8px;
++          padding: 6px 0;
++          text-align: left;
++          overflow-wrap: anywhere;
++        }
++        table.review-cards tbody [data-label]::before {
++          content: attr(data-label);
++          font-weight: 600;
++        }
++        table.review-cards tbody td[colspan] { display: block; }
++        table.review-cards tbody tr:has(td[colspan]) { grid-column: 1 / -1; }
++      }
++      @media (max-width: 599px) {
++        main { padding: 12px !important; }
++        table.review-cards tbody { grid-template-columns: minmax(0, 1fr); gap: 12px; }
++        form, .filters, .form-row { grid-template-columns: minmax(0, 1fr) !important; }
++        form input:not([type=hidden]):not([type=radio]):not([type=checkbox]),
++        form select, form textarea, form button[type=submit] { width: 100% !important; }
++      }
++      @media (prefers-reduced-motion: reduce) {
++        *, *::before, *::after {
++          animation: none !important;
++          transition: none !important;
++          scroll-behavior: auto !important;
++        }
++      }
++      @media (prefers-color-scheme: dark) {
++        html { color-scheme: dark; }
++        body, main, section, article, aside, .sidebar, .panel, .card,
++        table, thead, tbody, tr, th, td, form, header, footer {
++          background-color: #15202d !important;
++          color: #eef4fa !important;
++          border-color: #536679 !important;
++        }
++        a[href], .sidebar a[href] { color: #92ceff; }
++        input, select, textarea, button {
++          background-color: #24384b;
++          color: #eef4fa;
++          border-color: #8396aa;
++        }
++        .row-selected, .row-selected td { background-color: #254968 !important; }
++        :focus-visible { outline-color: #98d5ff; }
++      }
++      @media print {
++        #drawer-toggle, #drawer-close, .sidebar, .sidebar.drawer-open,
++        #print-review, #finding-form, .filters { display: none !important; }
++        body, body.drawer-active, main, .layout, .shell, .content {
++          display: block !important;
++          width: 100% !important;
++          margin: 0 !important;
++          padding: 0 !important;
++          overflow: visible !important;
++          background: white !important;
++          color: black !important;
++        }
++        table.review-cards { display: table !important; table-layout: fixed; }
++        table.review-cards thead {
++          display: table-header-group !important;
++          position: static;
++          width: auto;
++          height: auto;
++          clip-path: none;
++          overflow: visible;
++        }
++        table.review-cards tbody { display: table-row-group !important; }
++        table.review-cards tr { display: table-row !important; break-inside: avoid; }
++        table.review-cards th, table.review-cards td {
++          display: table-cell !important;
++          width: auto !important;
++          background: white !important;
++          color: black !important;
++        }
++        table.review-cards [data-label]::before { content: none !important; }
++      }
++    `;
++    document.head.appendChild(style);
+ 
+-  var toggles = document.querySelectorAll(".severity-toggle");
+-  toggles.forEach(function (toggle) {
+-    toggle.addEventListener("click", function () {
+-      var row = toggle.closest("tr");
+-      var wasSelected = row.classList.contains("row-selected");
+-      document.querySelectorAll(".row-selected").forEach(function (selected) {
+-        selected.classList.remove("row-selected");
++    document.querySelectorAll('table').forEach(function (table) {
++      if (!table.tHead || !table.tHead.rows.length) return;
++      const headings = Array.from(table.tHead.rows[table.tHead.rows.length - 1].cells,
++        function (cell) { return cell.textContent.trim(); });
++      table.classList.add('review-cards');
++      Array.from(table.tBodies).forEach(function (body) {
++        Array.from(body.rows).forEach(function (row) {
++          Array.from(row.cells).forEach(function (cell, index) {
++            if (cell.colSpan === 1 && headings[index]) {
++              cell.setAttribute('data-label', headings[index]);
++            }
++          });
++        });
+       });
+-      if (!wasSelected) {
+-        row.classList.add("row-selected");
+-        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");
++    });
++
++    if (sidebar) {
++      sidebar.id = sidebar.id || 'review-sidebar';
++      const toggle = document.getElementById('drawer-toggle') || document.createElement('button');
++      toggle.id = 'drawer-toggle';
++      toggle.type = 'button';
++      toggle.textContent = toggle.textContent.trim() || 'Menu';
++      toggle.setAttribute('aria-controls', sidebar.id);
++      toggle.setAttribute('aria-expanded', 'false');
++      if (!toggle.isConnected || sidebar.contains(toggle)) {
++        document.body.insertBefore(toggle, document.body.firstChild);
++      }
++      const closeButton = document.getElementById('drawer-close') || document.createElement('button');
++      closeButton.id = 'drawer-close';
++      closeButton.type = 'button';
++      closeButton.textContent = 'Close menu';
++      sidebar.prepend(closeButton);
++      const originalRole = sidebar.getAttribute('role');
++      let open = false;
++
++      function focusable() {
++        return Array.from(sidebar.querySelectorAll(
++          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
++        )).filter(function (element) {
++          return element.tabIndex >= 0 && element.getClientRects().length > 0;
++        });
+       }
++
++      function setDrawer(value, restoreFocus) {
++        open = mobile.matches && value;
++        toggle.setAttribute('aria-expanded', String(open));
++        sidebar.classList.toggle('drawer-open', open);
++        document.body.classList.toggle('drawer-active', open);
++        sidebar.inert = mobile.matches && !open;
++        if (open) {
++          sidebar.setAttribute('role', 'dialog');
++          sidebar.setAttribute('aria-modal', 'true');
++          if (!sidebar.hasAttribute('aria-label') && !sidebar.hasAttribute('aria-labelledby')) {
++            sidebar.setAttribute('aria-label', 'Review navigation');
++          }
++          closeButton.focus();
++        } else {
++          sidebar.removeAttribute('aria-modal');
++          if (originalRole) sidebar.setAttribute('role', originalRole);
++          else sidebar.removeAttribute('role');
++          if (restoreFocus && mobile.matches) toggle.focus();
++        }
++      }
++
++      toggle.addEventListener('click', function () { setDrawer(!open, open); });
++      closeButton.addEventListener('click', function () { setDrawer(false, true); });
++      document.addEventListener('keydown', function (event) {
++        if (!open) return;
++        if (event.key === 'Escape') {
++          event.preventDefault();
++          setDrawer(false, true);
++          return;
++        }
++        if (event.key !== 'Tab') return;
++        const elements = focusable();
++        const first = elements[0] || closeButton;
++        const last = elements[elements.length - 1] || closeButton;
++        if (!sidebar.contains(document.activeElement)) {
++          event.preventDefault();
++          (event.shiftKey ? last : first).focus();
++        } else if (event.shiftKey && document.activeElement === first) {
++          event.preventDefault();
++          last.focus();
++        } else if (!event.shiftKey && document.activeElement === last) {
++          event.preventDefault();
++          first.focus();
++        }
++      });
++      document.addEventListener('focusin', function (event) {
++        if (open && !sidebar.contains(event.target)) closeButton.focus();
++      });
++      document.addEventListener('click', function (event) {
++        if (open && !sidebar.contains(event.target) && !toggle.contains(event.target)) {
++          setDrawer(false, true);
++        }
++      });
++      mobile.addEventListener('change', function () {
++        const restore = mobile.matches && sidebar.contains(document.activeElement);
++        setDrawer(false, restore);
++      });
++      setDrawer(false, false);
++    }
++
++    const params = new URLSearchParams(window.location.search);
++    const district = (params.get('district') || '').trim();
++    document.querySelectorAll('.sidebar a[href]').forEach(function (link) {
++      const url = new URL(link.href, window.location.href);
++      if (url.origin !== window.location.origin || !url.searchParams.has('district')) return;
++      const linkDistrict = url.searchParams.get('district').trim();
++      link.classList.toggle('district-active', Boolean(district) && district === linkDistrict);
++      ['severity', 'q'].forEach(function (name) {
++        const value = (params.get(name) || '').trim();
++        if (value && !url.searchParams.has(name)) url.searchParams.set(name, value);
++      });
++      link.href = url.href;
+     });
+-  });
+ 
+-  var printButton = document.getElementById("print-review");
+-  if (printButton) {
+-    printButton.addEventListener("click", function () {
+-      window.print();
++    document.querySelectorAll('form').forEach(function (filterForm) {
++      if (filterForm === form || filterForm.method.toLowerCase() !== 'get') return;
++      if (!filterForm.querySelector('[name="district"], [name="severity"], [name="q"]')) return;
++      ['district', 'severity', 'q'].forEach(function (name) {
++        if (!params.has(name)) return;
++        let field = filterForm.elements.namedItem(name);
++        if (!field) {
++          field = document.createElement('input');
++          field.type = 'hidden';
++          field.name = name;
++          filterForm.appendChild(field);
++        }
++        field.value = params.get(name).trim();
++      });
+     });
+-  }
+ 
+-  var districtInput = document.querySelector('input[name="district"]');
+-  if (districtInput && districtInput.value) {
+-    document.querySelectorAll(".sidebar a").forEach(function (link) {
+-      if (link.getAttribute("href") === "/?district=" + districtInput.value) {
+-        link.classList.add("district-active");
++    function readQueue() {
++      const queue = JSON.parse(localStorage.getItem(storageKey) || '[]');
++      if (!Array.isArray(queue)) throw new Error('Invalid saved queue');
++      return queue;
++    }
++
++    function saveQueue(queue) {
++      localStorage.setItem(storageKey, JSON.stringify(queue));
++    }
++
++    function createKey() {
++      if (window.crypto.randomUUID) return window.crypto.randomUUID();
++      const bytes = window.crypto.getRandomValues(new Uint8Array(16));
++      return Array.from(bytes, function (byte) {
++        return byte.toString(16).padStart(2, '0');
++      }).join('');
++    }
++
++    function scheduleRetry() {
++      if (retryTimer !== null || !navigator.onLine) return;
++      const delay = Math.min(60000, 1000 * Math.pow(2, Math.min(attempts, 6)));
++      attempts += 1;
++      retryTimer = window.setTimeout(function () {
++        retryTimer = null;
++        flushQueue();
++      }, delay);
++    }
++
++    function withQueueLock(callback) {
++      if (navigator.locks && navigator.locks.request) {
++        return navigator.locks.request(storageKey, callback);
++      }
++      return Promise.resolve().then(callback);
++    }
++
++    async function flushQueue() {
++      if (flushing || !navigator.onLine || retryTimer !== null) return;
++      flushing = true;
++      let synced = 0;
++      try {
++        while (navigator.onLine) {
++          const entry = readQueue()[0];
++          if (!entry) break;
++          const controller = new AbortController();
++          const timeout = window.setTimeout(function () { controller.abort(); }, 20000);
++          let response;
++          let result;
++          try {
++            response = await fetch('/api/v1/findings/', {
++              method: 'POST',
++              headers: {
++                'Content-Type': 'application/json',
++                'X-Idempotency-Key': entry.key
++              },
++              body: JSON.stringify(entry.payload),
++              signal: controller.signal
++            });
++            result = await response.json();
++          } finally {
++            window.clearTimeout(timeout);
++          }
++          if (response.status === 422) {
++            const details = Object.entries(result.errors || {}).map(function (pair) {
++              return pair[0] + ': ' + pair[1];
++            }).join(' ');
++            announce('Finding remains queued. Correct the following fields. ' + details);
++            if (form && !form.dataset.editingKey) {
++              const edit = document.createElement('button');
++              edit.type = 'button';
++              edit.textContent = 'Edit queued finding';
++              edit.addEventListener('click', function () {
++                const current = readQueue()[0];
++                if (!current || current.key !== entry.key) {
++                  edit.remove();
++                  return;
++                }
++                Object.entries(entry.payload).forEach(function (pair) {
++                  const input = form.elements.namedItem(pair[0]);
++                  if (input) input.value = pair[1];
++                });
++                form.dataset.editingKey = entry.key;
++                edit.remove();
++                const note = form.elements.namedItem('note');
++                if (note) note.focus();
++              });
++              const previous = document.getElementById('edit-queued-finding');
++              if (previous) previous.remove();
++              edit.id = 'edit-queued-finding';
++              form.appendChild(edit);
++            }
++            return;
++          }
++          if (!response.ok || ![200, 201].includes(response.status) ||
++              !result || !Number.isInteger(result.id) || typeof result.duplicate !== 'boolean') {
++            throw new Error('Finding was not acknowledged');
++          }
++          await withQueueLock(function () {
++            const queue = readQueue();
++            if (queue.length && queue[0].key === entry.key) {
++              queue.shift();
++              saveQueue(queue);
++            }
++          });
++          attempts = 0;
++          synced += 1;
++          announce(synced === 1 ? 'Finding synced.' : synced + ' findings synced.');
++        }
++        if (!navigator.onLine && readQueue().length) {
++          announce('Offline. Remaining findings are queued on this device.');
++        }
++      } catch (error) {
++        announce('Sync interrupted. Findings remain queued and will retry automatically.');
++        scheduleRetry();
++      } finally {
++        flushing = false;
++      }
++    }
++
++    async function submitFinding(event) {
++      event.preventDefault();
++      const data = new FormData(form);
++      const payload = {
++        bridge_id: Number(data.get('bridge_id')),
++        severity: data.get('severity'),
++        note: String(data.get('note') || '').trim()
++      };
++      const checklist = data.get('checklist_id');
++      if (checklist !== null && checklist !== '') payload.checklist_id = Number(checklist);
++      if (!Number.isSafeInteger(payload.bridge_id) || payload.bridge_id < 1 ||
++          !['low', 'medium', 'high', 'critical'].includes(payload.severity) || !payload.note ||
++          (payload.checklist_id !== undefined &&
++            (!Number.isSafeInteger(payload.checklist_id) || payload.checklist_id < 1))) {
++        announce('Choose a valid bridge, checklist and severity, and enter a non-empty note.');
++        return;
+       }
++      const editingKey = form.dataset.editingKey;
++      const submit = form.querySelector('[type="submit"]');
++      if (submit) submit.disabled = true;
++      try {
++        await withQueueLock(function () {
++          const queue = readQueue();
++          if (editingKey) {
++            const entry = queue.find(function (item) { return item.key === editingKey; });
++            if (!entry) throw new Error('Queued finding is no longer available');
++            if (!form.elements.namedItem('checklist_id') && entry.payload.checklist_id !== undefined) {
++              payload.checklist_id = entry.payload.checklist_id;
++            }
++            entry.payload = payload;
++          } else {
++            queue.push({ key: createKey(), payload: payload });
++          }
++          saveQueue(queue);
++        });
++        delete form.dataset.editingKey;
++        form.reset();
++        announce(navigator.onLine ? 'Finding queued for sync.' : 'Offline. Finding queued on this device.');
++        flushQueue();
++      } catch (error) {
++        announce('The finding could not be saved on this device. Keep the form open and retry.');
++      } finally {
++        if (submit) submit.disabled = false;
++      }
++    }
++
++    if (form) form.addEventListener('submit', submitFinding);
++    window.addEventListener('online', function () {
++      if (retryTimer !== null) window.clearTimeout(retryTimer);
++      retryTimer = null;
++      attempts = 0;
++      flushQueue();
++    });
++    window.addEventListener('offline', function () {
++      if (retryTimer !== null) window.clearTimeout(retryTimer);
++      retryTimer = null;
++      announce('Offline. New findings will be queued on this device.');
++    });
++    window.addEventListener('storage', function (event) {
++      if (event.key === storageKey && event.newValue) flushQueue();
++    });
++    try {
++      if (readQueue().length) {
++        announce('Saved findings are queued for sync.');
++        flushQueue();
++      }
++    } catch (error) {
++      announce('Saved findings could not be read. Check device storage before recording new findings.');
++    }
++
++    document.querySelectorAll('.severity-toggle').forEach(function (toggle) {
++      toggle.setAttribute('aria-pressed', 'false');
++      toggle.addEventListener('click', function () {
++        const row = toggle.closest('tr');
++        if (!row) return;
++        const wasSelected = row.classList.contains('row-selected');
++        document.querySelectorAll('.row-selected').forEach(function (selected) {
++          selected.classList.remove('row-selected');
++          selected.querySelectorAll('.severity-toggle').forEach(function (button) {
++            button.setAttribute('aria-pressed', 'false');
++          });
++        });
++        if (!wasSelected) {
++          row.classList.add('row-selected');
++          toggle.setAttribute('aria-pressed', 'true');
++          announce('Bridge ' + toggle.getAttribute('data-bridge') + ' selected for review.');
++        }
++      });
+     });
++
++    const printButton = document.getElementById('print-review');
++    if (printButton) {
++      printButton.addEventListener('click', function () { window.print(); });
++    }
++  }
++
++  if (document.readyState === 'loading') {
++    document.addEventListener('DOMContentLoaded', initialise, { once: true });
++  } else {
++    initialise();
+   }
+ })();
+diff --git a/workspace/config/urls.py b/workspace/config/urls.py
+index 6912675..739dbea 100644
+--- a/workspace/config/urls.py
++++ b/workspace/config/urls.py
+@@ -1,8 +1,5 @@
+ """Root URL configuration for the bridge inspection audit portal."""
+ 
+ from bridges import urls as bridge_urls
+-from django.urls import include, path
+ 
+-urlpatterns = [
+-    path("", include(bridge_urls)),
+-]
++urlpatterns = bridge_urls.urlpatterns

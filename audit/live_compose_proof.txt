@@ -1,0 +1,62 @@
+# Live Docker Verification Proof (#19137 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'bridges', 'entries': ['apps', 'context', 'middleware', 'seed_data', 'urls', 'views'], 'total_modules': 26, 'reachable_count': 26, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.399
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+-----------
+Traceback (most recent call last):
+  File "/verifier/test_bridge_audit.py", line 211, in test_unknown_bridge_is_422
+    self.assert_rejected_422(response)
+  File "/verifier/test_bridge_audit.py", line 185, in assert_rejected_422
+    self.assertEqual(response.status_code, 422, response.content[:200])
+AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
+
+----------------------------------------------------------------------
+Ran 82 tests in 1.847s
+
+FAILED (failures=66, errors=4)
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+12
+315
+- live_redis_proof:
+1
+total_commands_processed:33
+keyspace_hits:6
+keyspace_misses:0
+- tail:
+ty_is_422_with_field_errors) ... ok
+test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... ok
+test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... ok
+test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ... ok
+test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
+
+----------------------------------------------------------------------
+Ran 82 tests in 1.880s
+
+OK
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+ty_is_422_with_field_errors) ... ok
+test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... ok
+test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... ok
+test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ... ok
+test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
+
+----------------------------------------------------------------------
+Ran 82 tests in 1.963s
+
+OK
