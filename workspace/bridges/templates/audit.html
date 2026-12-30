@@ -11,20 +11,54 @@
   <div class="layout">
     <nav class="sidebar" id="sidebar">
       <h1>Bridge audit</h1>
+      <p class="sidebar-summary">{{ programme_bridge_count }} bridges,
+        {{ programme_open_findings }} open findings,
+        {{ programme_urgent_findings }} urgent.</p>
       <ul>
         <li><a href="/">All bridges</a></li>
-        <li><a href="/?district=Northbank">Northbank</a></li>
-        <li><a href="/?district=Eastvale">Eastvale</a></li>
-        <li><a href="/?district=Southmere">Southmere</a></li>
-        <li><a href="/?district=Westford">Westford</a></li>
+        {% for district_row in nav_districts %}
+        <li><a href="/?district={{ district_row.name }}">{{ district_row.name }}
+          ({{ district_row.code }}, {{ district_row.bridges }})</a></li>
+        {% endfor %}
       </ul>
+      <h2>Reports</h2>
+      <ul>
+        <li><a href="/api/v1/reports/overview/">Programme overview</a></li>
+        <li><a href="/api/v1/reports/districts/">District report</a></li>
+        <li><a href="/api/v1/reports/risk-queue/">Risk queue</a></li>
+        <li><a href="/api/v1/reports/schedule/">Inspection schedule</a></li>
+        <li><a href="/api/v1/reports/quality/">Data quality</a></li>
+        <li><a href="/api/v1/digest/">Morning digest</a></li>
+        <li><a href="/api/v1/export/">Export register</a></li>
+      </ul>
+      <p class="sidebar-note">Review density {{ review_preferences.density }},
+        theme {{ review_preferences.theme }}.</p>
     </nav>
     <main class="content">
       <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>
+      <section class="summary-strip">
+        <div class="summary-card">
+          <span class="summary-value">{{ overview.bridges }}</span>
+          <span class="summary-label">Bridges in register</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-value">{{ overview.open_findings }}</span>
+          <span class="summary-label">Open findings</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-value">{{ overview.condition.mean }}</span>
+          <span class="summary-label">Mean condition</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-value">{{ overview.bands.critical }}</span>
+          <span class="summary-label">Critical band bridges</span>
+        </div>
+      </section>
       <form class="filter-bar" method="get" action="/">
         <label>District <input type="text" name="district" value="{{ district }}"></label>
         <label>Search <input type="search" name="q" value="{{ q }}"></label>
         <button type="submit" class="btn">Filter</button>
+        <button type="button" class="btn print-btn" id="print-review">Print review</button>
       </form>
       <table class="defect-table">
         <thead>
@@ -46,6 +80,27 @@
           {% endfor %}
         </tbody>
       </table>
+      <section class="panel-row">
+        <div class="panel">
+          <h3>Urgent queue</h3>
+          <ol class="queue-list">
+            {% for row in urgent_queue %}
+            <li>{{ row.name }} ({{ row.district }}) risk {{ row.queue_score }},
+              {{ row.intervention_window }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>District backlog</h3>
+          <ul class="district-list">
+            {% for row in district_rows %}
+            <li>{{ row.district }}: {{ row.bridges }} bridges,
+              mean condition {{ row.mean_condition }},
+              {{ row.open_findings }} open findings</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
       <form id="finding-form" class="finding-form">
         <label>Bridge id <input type="number" name="bridge_id" required></label>
         <label>Severity
@@ -59,6 +114,7 @@
         <label>Note <input type="text" name="note" required></label>
         <button type="submit" class="btn submit-btn">Record finding</button>
       </form>
+      <p class="form-status" id="form-status"></p>
     </main>
   </div>
   <script src="{% static 'js/audit.js' %}"></script>

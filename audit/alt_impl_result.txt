@@ -1,9 +1,9 @@
 case: alternate implementation
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.8bOcLfnIIm/alt
-started_utc: 2026-12-28T17:55:39Z
-verifier target: /tmp/tmp.8bOcLfnIIm/alt
-verifier python: /tmp/venv19137/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.8bOcLfnIIm/alt/staticfiles/
+command: PYTHON=/tmp/bridge19137-venv/bin/python bash verifier/run_verifier.sh /tmp/tmp.PkfIQeZSNM/alt
+started_utc: 2026-12-30T19:28:10Z
+verifier target: /tmp/tmp.PkfIQeZSNM/alt
+verifier python: /tmp/bridge19137-venv/bin/python
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/bridge19137-venv/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.PkfIQeZSNM/alt/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... ok
@@ -43,6 +43,20 @@ test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_concurr
 test_different_key_creates_new_row (__main__.IdempotentSyncTests.test_different_key_creates_new_row) ... ok
 test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays) ... ok
 test_bridges_list_stays_within_query_budget (__main__.QueryBudgetTests.test_bridges_list_stays_within_query_budget) ... ok
+test_catalogue_lists_programme_vocabulary (__main__.ReportingEndpointTests.test_catalogue_lists_programme_vocabulary) ... ok
+test_checklist_status_update_and_validation (__main__.ReportingEndpointTests.test_checklist_status_update_and_validation) ... ok
+test_detail_payload_carries_completion_and_counts (__main__.ReportingEndpointTests.test_detail_payload_carries_completion_and_counts) ... ok
+test_digest_and_events_endpoints (__main__.ReportingEndpointTests.test_digest_and_events_endpoints) ... ok
+test_element_and_backlog_reports (__main__.ReportingEndpointTests.test_element_and_backlog_reports) ... ok
+test_export_csv_and_json_downloads (__main__.ReportingEndpointTests.test_export_csv_and_json_downloads) ... ok
+test_healthz_reports_ready_with_counts (__main__.ReportingEndpointTests.test_healthz_reports_ready_with_counts) ... ok
+test_import_validation_reports_bad_rows (__main__.ReportingEndpointTests.test_import_validation_reports_bad_rows) ... ok
+test_overview_and_district_report_agree (__main__.ReportingEndpointTests.test_overview_and_district_report_agree) ... ok
+test_preferences_round_trip_through_cookie (__main__.ReportingEndpointTests.test_preferences_round_trip_through_cookie) ... ok
+test_quality_report_checks_whole_register (__main__.ReportingEndpointTests.test_quality_report_checks_whole_register) ... ok
+test_ranked_search_matches_river_and_district (__main__.ReportingEndpointTests.test_ranked_search_matches_river_and_district) ... ok
+test_risk_queue_is_ranked_and_filterable (__main__.ReportingEndpointTests.test_risk_queue_is_ranked_and_filterable) ... ok
+test_schedule_and_renewal_reports (__main__.ReportingEndpointTests.test_schedule_and_renewal_reports) ... ok
 test_breakpoints_cover_drawer_and_card_widths (__main__.ResponsiveContractTests.test_breakpoints_cover_drawer_and_card_widths) ... ok
 test_drawer_aria_markup (__main__.ResponsiveContractTests.test_drawer_aria_markup) ... ok
 test_drawer_js_escape_and_aria_toggle (__main__.ResponsiveContractTests.test_drawer_js_escape_and_aria_toggle) ... ok
@@ -75,10 +89,10 @@ test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ...
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 68 tests in 0.298s
+Ran 82 tests in 0.418s
 
 OK
 boundary rejection cases=15
-bridges list p95_ms=1.49 median_ms=1.11
+bridges list p95_ms=1.29 median_ms=1.12
 bridges list queries plain=1 filtered=1
 exit_code: 0

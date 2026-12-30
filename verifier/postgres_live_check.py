@@ -3,7 +3,7 @@
 Starts a throwaway PostgreSQL server through the pgserver package (real
 PostgreSQL 16 binaries, unix socket), then for the reference and the
 alternate implementation: copies the pristine workspace, applies the
-patch, creates a fresh database, and runs the full 68 test verifier
+patch, creates a fresh database, and runs the full 82 test verifier
 against PostgreSQL through the django_pg8000 backend. This complements
 the SQLite run in run_verifier.sh and the Compose stack definition.
 
@@ -39,6 +39,7 @@ def run_case(server, socket_dir, label, apply_script, db_name):
         "POSTGRES_PASSWORD": "",
         "TARGET_WORKSPACE": str(target),
         "PYTHON": sys.executable,
+        "PYTHONDONTWRITEBYTECODE": "1",
     })
     print(f"case: {label} on PostgreSQL database {db_name}")
     proc = subprocess.run(

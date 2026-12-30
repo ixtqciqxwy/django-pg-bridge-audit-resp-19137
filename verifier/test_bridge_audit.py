@@ -15,6 +15,8 @@ import os
 import re
 import statistics
 import sys
+
+sys.dont_write_bytecode = True
 import tempfile
 import time
 import unittest
@@ -26,7 +28,7 @@ sys.path.insert(0, str(TARGET))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 if os.environ.get("BRIDGE_USE_POSTGRES") == "1":
     # Caller supplies POSTGRES_HOST/PORT/DB/USER/PASSWORD for a real
-    # PostgreSQL run; the same 61 behaviour tests execute against it.
+    # PostgreSQL run; the same behaviour tests execute against it.
     pass
 else:
     _TMP = tempfile.mkdtemp(prefix="bridge-verifier-")
@@ -874,6 +876,190 @@ class BridgeDetailAndSearchTests(unittest.TestCase):
         html = Client().get("/", {"q": "Alder"}).content.decode("utf-8")
         self.assertIn('value="Alder"', html)
         self.assertIn('name="q"', html)
+
+class ReportingEndpointTests(unittest.TestCase):
+    """Programme reporting surfaces that ship with the starting portal."""
+
+    def test_healthz_reports_ready_with_counts(self):
+        response = Client().get("/healthz/")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["ready"])
+        self.assertEqual(body["counts"]["bridges"], 16)
+        self.assertEqual(body["counts"]["checklists"], 96)
+        self.assertIn("X-Request-Id", response.headers)
+
+    def test_catalogue_lists_programme_vocabulary(self):
+        body = Client().get("/api/v1/catalogue/").json()
+        self.assertEqual(len(body["districts"]), 4)
+        self.assertEqual(len(body["elements"]), 6)
+        self.assertEqual(
+            [row["name"] for row in body["severities"]],
+            ["low", "medium", "high", "critical"],
+        )
+
+    def test_overview_and_district_report_agree(self):
+        client = Client()
+        overview = client.get("/api/v1/reports/overview/").json()
+        districts = client.get("/api/v1/reports/districts/").json()["results"]
+        self.assertEqual(overview["bridges"], 16)
+        self.assertEqual(sum(row["bridges"] for row in districts), 16)
+        self.assertEqual(
+            sum(row["open_findings"] for row in districts),
+            overview["open_findings"],
+        )
+
+    def test_element_and_backlog_reports(self):
+        client = Client()
+        elements = client.get("/api/v1/reports/elements/").json()["results"]
+        self.assertEqual(sum(row["checklists"] for row in elements), 96)
+        backlog = client.get("/api/v1/reports/backlog/").json()
+        self.assertEqual(
+            sum(row["findings"] for row in backlog["rows"]), backlog["total"]
+        )
+        self.assertGreaterEqual(backlog["total"], 72)
+
+    def test_risk_queue_is_ranked_and_filterable(self):
+        client = Client()
+        body = client.get("/api/v1/reports/risk-queue/").json()
+        scores = [row["queue_score"] for row in body["results"]]
+        self.assertEqual(scores, sorted(scores, reverse=True))
+        north = client.get(
+            "/api/v1/reports/risk-queue/", {"district": "Northbank"}
+        ).json()
+        self.assertTrue(
+            all(row["district"] == "Northbank" for row in north["results"])
+        )
+        bad = client.get("/api/v1/reports/risk-queue/", {"district": "Nowhere"})
+        self.assertEqual(bad.status_code, 422)
+
+    def test_schedule_and_renewal_reports(self):
+        client = Client()
+        schedule = client.get("/api/v1/reports/schedule/").json()
+        self.assertEqual(schedule["pagination"]["total"], 16)
+        dues = [row["next_due"] for row in schedule["results"]]
+        self.assertEqual(dues, sorted(dues))
+        renewal = client.get(
+            "/api/v1/reports/renewal/", {"built_from": "1958", "built_to": "1980"}
+        ).json()
+        self.assertTrue(
+            all(1958 <= row["built_year"] <= 1980 for row in renewal["results"])
+        )
+        bad = client.get("/api/v1/reports/renewal/", {"built_from": "soon"})
+        self.assertEqual(bad.status_code, 422)
+
+    def test_quality_report_checks_whole_register(self):
+        body = Client().get("/api/v1/reports/quality/").json()
+        self.assertEqual(body["bridges_checked"], 16)
+        self.assertEqual(body["checklists_checked"], 96)
+        self.assertGreaterEqual(body["findings_checked"], 72)
+        self.assertEqual(body["issue_count"], len(body["issues"]))
+
+    def test_ranked_search_matches_river_and_district(self):
+        client = Client()
+        bridge = Bridge.objects.first()
+        river_word = bridge.river.split()[-1]
+        body = client.get("/api/v1/search/", {"q": river_word}).json()
+        self.assertGreater(body["count"], 0)
+        self.assertTrue(
+            all("river" in row["matched_fields"] for row in body["results"])
+        )
+        empty = client.get("/api/v1/search/", {"q": "zzzz"}).json()
+        self.assertEqual(empty["count"], 0)
+
+    def test_digest_and_events_endpoints(self):
+        client = Client()
+        digest = client.get("/api/v1/digest/").json()
+        self.assertIn("Urgent queue", digest["text"])
+        self.assertIn("District backlog", digest["text"])
+        events = client.get("/api/v1/events/").json()
+        self.assertGreater(events["count"], 0)
+        self.assertIn("seeded", events["totals_by_kind"])
+
+    def test_export_csv_and_json_downloads(self):
+        client = Client()
+        csv_response = client.get("/api/v1/export/", {"district": "Northbank"})
+        self.assertEqual(csv_response.status_code, 200)
+        self.assertIn("text/csv", csv_response.headers["Content-Type"])
+        lines = csv_response.content.decode("utf-8").strip().splitlines()
+        self.assertEqual(len(lines), 5)
+        json_response = client.get("/api/v1/export/", {"format": "json"})
+        self.assertEqual(json_response.json()["count"], 16)
+        bad = client.get("/api/v1/export/", {"format": "xml"})
+        self.assertEqual(bad.status_code, 422)
+
+    def test_import_validation_reports_bad_rows(self):
+        client = Client()
+        bridge = Bridge.objects.first()
+        payload = {
+            "rows": [
+                {
+                    "bridge_name": bridge.name,
+                    "severity": "high",
+                    "note": "Imported crack note",
+                    "span_no": 2,
+                },
+                {"bridge_name": "Ghost", "severity": "low", "note": "Nope"},
+                {"bridge_name": bridge.name, "severity": "urgent", "note": "Bad"},
+            ]
+        }
+        response = client.post(
+            "/api/v1/imports/validate/",
+            data=json.dumps(payload),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 422)
+        body = response.json()
+        self.assertEqual(body["accepted"], 1)
+        self.assertEqual(body["rejected"], 2)
+        self.assertEqual(body["cleaned"][0]["bridge_id"], bridge.id)
+
+    def test_preferences_round_trip_through_cookie(self):
+        client = Client()
+        response = client.post(
+            "/api/v1/preferences/",
+            data=json.dumps(
+                {"home_district": "Eastvale", "density": "compact", "page_size": 50}
+            ),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["home_district"], "Eastvale")
+        fetched = client.get("/api/v1/preferences/").json()
+        self.assertEqual(fetched["density"], "compact")
+        self.assertEqual(fetched["page_size"], 50)
+
+    def test_checklist_status_update_and_validation(self):
+        client = Client()
+        checklist = SpanChecklist.objects.first()
+        response = client.post(
+            f"/api/v1/checklists/{checklist.id}/status/",
+            data=json.dumps({"status": "flagged"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "flagged")
+        bad = client.post(
+            f"/api/v1/checklists/{checklist.id}/status/",
+            data=json.dumps({"status": "lost"}),
+            content_type="application/json",
+        )
+        self.assertEqual(bad.status_code, 422)
+        missing = client.post(
+            "/api/v1/checklists/999999/status/",
+            data=json.dumps({"status": "done"}),
+            content_type="application/json",
+        )
+        self.assertEqual(missing.status_code, 404)
+
+    def test_detail_payload_carries_completion_and_counts(self):
+        bridge = Bridge.objects.first()
+        body = Client().get(f"/api/v1/bridges/{bridge.id}/").json()
+        self.assertEqual(body["checklist_completion"]["total"], 6)
+        self.assertEqual(
+            sum(body["severity_counts"].values()), body["open_findings"]
+        )
+        self.assertEqual(body["district_code"], body["district_code"].upper())
 
 
 if __name__ == "__main__":

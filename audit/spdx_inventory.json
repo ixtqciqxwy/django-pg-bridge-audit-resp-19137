@@ -1,67 +1,38 @@
 {
-  "copyleft_dependencies": 0,
-  "dependencies": [
-    {
-      "name": "django",
-      "scope": "runtime",
-      "spdx": "BSD-3-Clause",
-      "version": "5.1.4"
-    },
-    {
-      "name": "gunicorn",
-      "scope": "runtime",
-      "spdx": "MIT",
-      "version": "23.0.0"
-    },
-    {
-      "name": "whitenoise",
-      "scope": "runtime",
-      "spdx": "MIT",
-      "version": "6.8.2"
-    },
-    {
-      "name": "pg8000",
-      "scope": "runtime",
-      "spdx": "BSD-3-Clause",
-      "version": "1.31.2"
-    },
-    {
-      "name": "django-pg8000",
-      "scope": "runtime",
-      "spdx": "MIT",
-      "version": "0.0.5"
-    },
-    {
-      "name": "pytest",
-      "scope": "verifier",
-      "spdx": "MIT",
-      "version": "8.3.4"
-    },
-    {
-      "name": "playwright",
-      "scope": "verifier",
-      "spdx": "Apache-2.0",
-      "version": "1.49.1"
-    },
-    {
-      "name": "python",
-      "scope": "container",
-      "spdx": "PSF-2.0",
-      "version": "3.12-slim"
-    },
-    {
-      "name": "postgres",
-      "scope": "container",
-      "spdx": "PostgreSQL",
-      "version": "16-alpine"
-    },
-    {
-      "name": "ruff",
-      "scope": "verifier",
-      "spdx": "MIT",
-      "version": "0.17.8"
-    }
+  "components": [
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "django", "scope": "runtime", "spdx": "BSD-3-Clause", "version": "5.1.4"},
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "gunicorn", "scope": "runtime", "spdx": "MIT", "version": "23.0.0"},
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "whitenoise", "scope": "runtime", "spdx": "MIT", "version": "6.8.2"},
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "pg8000", "scope": "runtime", "spdx": "BSD-3-Clause", "version": "1.31.2"},
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "django-pg8000", "scope": "runtime", "spdx": "MIT-0", "version": "0.0.5"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "asgiref", "parent": "django", "scope": "runtime", "spdx": "BSD-3-Clause", "version": "3.14.0"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "sqlparse", "parent": "django", "scope": "runtime", "spdx": "BSD-3-Clause", "version": "0.6.1"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "packaging", "parent": "gunicorn", "scope": "runtime", "spdx": "Apache-2.0 OR BSD-2-Clause", "version": "26.4"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "python-dateutil", "parent": "pg8000", "scope": "runtime", "spdx": "Apache-2.0 OR BSD-3-Clause", "version": "4.0.0"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "scramp", "parent": "pg8000", "scope": "runtime", "spdx": "MIT-0", "version": "1.5.0"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "asn1crypto", "parent": "scramp", "scope": "runtime", "spdx": "MIT", "version": "1.5.1"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "tzdata", "parent": "python-dateutil", "scope": "runtime", "spdx": "Apache-2.0", "version": "2026.6"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "pytz", "parent": "django-pg8000", "scope": "runtime", "spdx": "MIT", "version": "2026.6"},
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "pytest", "scope": "verifier", "spdx": "MIT", "version": "8.3.4"},
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "playwright", "scope": "verifier", "spdx": "Apache-2.0", "version": "1.49.1"},
+    {"category": "permissive", "direct": true, "ecosystem": "python", "name": "ruff", "scope": "verifier", "spdx": "MIT", "version": "0.17.8"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "iniconfig", "parent": "pytest", "scope": "verifier", "spdx": "MIT", "version": "2.3.1"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "pluggy", "parent": "pytest", "scope": "verifier", "spdx": "MIT", "version": "1.7.0"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "greenlet", "parent": "playwright", "scope": "verifier", "spdx": "MIT AND PSF-2.0", "version": "3.1.1"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "pyee", "parent": "playwright", "scope": "verifier", "spdx": "MIT", "version": "12.0.0"},
+    {"category": "permissive", "direct": false, "ecosystem": "python", "name": "typing-extensions", "parent": "pyee", "scope": "verifier", "spdx": "PSF-2.0", "version": "4.16.0"},
+    {"category": "permissive", "direct": false, "ecosystem": "docker", "name": "python", "scope": "container", "spdx": "PSF-2.0", "version": "3.12-slim"},
+    {"category": "permissive", "direct": false, "ecosystem": "docker", "name": "postgres", "scope": "container", "spdx": "PostgreSQL", "version": "16.4-alpine"},
+    {"category": "permissive", "direct": false, "ecosystem": "repository", "name": "django-pg-bridge-audit-resp-19137", "scope": "repository", "spdx": "MIT", "version": "3.0.0"}
   ],
+  "copyleft_dependencies": 0,
   "generated_for": "django-pg-bridge-audit-resp-19137",
-  "notes": "psycopg is intentionally absent because it is LGPL-3.0; pg8000 plus django_pg8000 keeps the set copyleft free."
+  "license_violations": [],
+  "notes": "The psycopg driver is intentionally absent from the dependency set; pg8000 plus django_pg8000 keeps the stack permissively licensed.",
+  "policy": {"blocked_licenses": ["GPL", "AGPL", "LGPL", "MPL"], "fail_on_weak_copyleft": true},
+  "schema_version": "1.0",
+  "status": "PASS",
+  "summary": {"blocked_license_count": 0, "total_components": 24, "weak_copyleft_count": 0},
+  "task_id": "django-pg-bridge-audit-resp-19137",
+  "version": "3.0.0"
 }

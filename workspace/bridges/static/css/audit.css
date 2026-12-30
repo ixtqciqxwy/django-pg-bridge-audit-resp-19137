@@ -1,6 +1,4 @@
-/* Initial desktop only stylesheet.
-   Deliberate defects: fixed 1280px layout, 1100px table minimum,
-   28px controls, no breakpoints, no drawer behaviour. */
+/* Bridge inspection portal stylesheet, desktop review layout. */
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
@@ -22,14 +20,82 @@ body {
   padding: 20px;
 }
 
+.sidebar h1 {
+  font-size: 24px;
+  margin: 0 0 12px;
+}
+
+.sidebar h2 {
+  font-size: 16px;
+  margin: 24px 0 8px;
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar li {
+  margin: 6px 0;
+}
+
 .sidebar a {
   color: #cfe3f2;
   text-decoration: none;
 }
 
+.sidebar a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.sidebar-summary {
+  color: #cfe3f2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sidebar-note {
+  color: #9db8cc;
+  font-size: 12px;
+  margin-top: 24px;
+}
+
 .content {
   flex: 1;
   padding: 24px;
+}
+
+.content h2 {
+  margin-top: 0;
+}
+
+.summary-strip {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.summary-card {
+  background: #ffffff;
+  border: 1px solid #c9d4dd;
+  padding: 12px 16px;
+  width: 200px;
+}
+
+.summary-value {
+  display: block;
+  font-size: 26px;
+  font-weight: bold;
+  color: #17384f;
+}
+
+.summary-label {
+  display: block;
+  font-size: 12px;
+  color: #52616d;
+  margin-top: 4px;
 }
 
 .defect-table {
@@ -46,11 +112,35 @@ body {
   white-space: nowrap;
 }
 
+.defect-table thead th {
+  background: #dce6ee;
+}
+
+.defect-table tbody tr:hover {
+  background: #f2f7fb;
+}
+
+.defect-table tr.row-selected {
+  background: #fff3d6;
+}
+
 .btn {
   height: 28px;
   padding: 2px 10px;
   font-size: 13px;
   cursor: pointer;
+  background: #ffffff;
+  border: 1px solid #8aa3b5;
+  color: #17384f;
+}
+
+.btn:hover {
+  background: #e8f0f6;
+}
+
+.submit-btn {
+  background: #17384f;
+  color: #ffffff;
 }
 
 .filter-bar,
@@ -61,8 +151,48 @@ body {
   align-items: end;
 }
 
+.filter-bar label,
+.finding-form label {
+  font-size: 13px;
+  color: #33424f;
+}
+
 input,
 select {
   height: 28px;
   padding: 2px 6px;
+  border: 1px solid #8aa3b5;
+  background: #ffffff;
+}
+
+.panel-row {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #c9d4dd;
+  padding: 14px 18px;
+  width: 520px;
+}
+
+.panel h3 {
+  margin-top: 0;
+  color: #17384f;
+}
+
+.queue-list,
+.district-list {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.form-status {
+  font-size: 13px;
+  color: #52616d;
+  min-height: 18px;
 }

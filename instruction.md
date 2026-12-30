@@ -4,8 +4,14 @@
 
 The `workspace/` directory holds a working desktop only Django 5 portal for a
 municipal bridge inspection programme. It lists 16 seeded bridges, 96 span
-checklists and 72 defect findings (deterministic seed 619137) and exposes two
-JSON endpoints. On a 1440x900 desktop it behaves. On a 768x1024 tablet and a
+checklists and 72 defect findings (deterministic seed 619137). Alongside the
+review pages it already serves reporting endpoints for programme overview,
+district and element rollups, severity backlog, risk queue, inspection
+schedule, renewal candidates, data quality, ranked search, morning digest,
+activity events, register export, bulk import validation, reviewer
+preferences and checklist status updates, plus a `/healthz/` readiness probe.
+Those reporting surfaces must keep working while the review flow below is
+adapted. On a 1440x900 desktop it behaves. On a 768x1024 tablet and a
 390x844 phone the fixed width layout overflows horizontally, controls are too
 small to tap reliably, the sidebar cannot be collapsed, and defect findings
 queued while offline can be stored twice when a sync retry repeats.
@@ -90,14 +96,29 @@ bridge total, never a count narrowed or inflated by the severity join.
 ## Verification
 
 Run `bash verifier/run_verifier.sh` against a candidate workspace. The
-verifier is behaviour only: it drives the HTTP endpoints through the Django
-test client and inspects the shipped CSS, JS and template for the geometry,
-touch target, drawer and offline queue contracts, accepting either media
-queries or container queries and either localStorage or IndexedDB queues.
-The unmodified workspace must fail. A correct adaptation must pass every
-check. `solution/solve.sh` applies one reference adaptation and
-`solution/alt_impl/apply_alt_impl.sh` applies a second, structurally
-different one; both pass the same verifier.
+verifier is behaviour only, 82 tests: it drives the HTTP endpoints through
+the Django test client and inspects the shipped CSS, JS and template for
+the geometry, touch target, drawer and offline queue contracts, accepting
+either media queries or container queries and either localStorage or
+IndexedDB queues. The unmodified workspace must fail. A correct adaptation
+must pass every check. `solution/solve.sh` applies one reference adaptation
+from `solution/reference.patch` and `solution/alt_impl/apply_alt_impl.sh`
+applies a second, structurally different one from
+`solution/alt_impl.patch`; both pass the same verifier.
+
+## Runtime stack
+
+The application runs on Django 5.1.4 with gunicorn and whitenoise. The
+database is PostgreSQL 16 reached through the real pg8000 driver and the
+django_pg8000 backend, both pinned with every transitive dependency in
+`requirements.lock` and installed by the `Dockerfile`. The
+`docker-compose.yml` stack runs four services on an internal network: `db`
+(PostgreSQL 16.4), `api` (the Django application, health checked on
+`/healthz/`), `solve` (a shell with only the candidate workspace mounted)
+and `verify` (the behaviour suite plus live HTTP checks against `api`,
+sharing the real database). Run it with `docker compose up --build` and
+`docker compose run --rm verify`. Milestones in `milestones/DAG.json` map
+to the checkpoint scripts under `checkpoints/`.
 
 ## Constraints
 

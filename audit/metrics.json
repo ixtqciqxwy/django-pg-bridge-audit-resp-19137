@@ -1,41 +1,41 @@
 {
   "seed": 619137,
-  "seed_sha256": "13dc9a693ee63e348e295e302b9a1465725f86bcb510e75b4c0b4ef6d2859511",
+  "seed_sha256": "0da8f2949b32b203ab6e3fa0b539467c5de70e2a6a865609d08db6e5743572d8",
   "verifier": {
     "nop": {
-      "tests_run": 68,
-      "seconds": 0.283,
+      "tests_run": 82,
+      "seconds": 0.39,
       "passed": false,
-      "p95_ms": 0.78,
-      "median_ms": 0.64,
-      "queries_plain": 1,
-      "queries_filtered": 1
-    },
-    "reference": {
-      "tests_run": 68,
-      "seconds": 0.639,
-      "passed": true,
-      "p95_ms": 0.96,
+      "p95_ms": 1.69,
       "median_ms": 0.7,
       "queries_plain": 1,
       "queries_filtered": 1
     },
-    "alternate": {
-      "tests_run": 68,
-      "seconds": 0.298,
+    "reference": {
+      "tests_run": 82,
+      "seconds": 0.596,
       "passed": true,
-      "p95_ms": 1.49,
-      "median_ms": 1.11,
+      "p95_ms": 0.89,
+      "median_ms": 0.68,
+      "queries_plain": 1,
+      "queries_filtered": 1
+    },
+    "alternate": {
+      "tests_run": 82,
+      "seconds": 0.418,
+      "passed": true,
+      "p95_ms": 1.29,
+      "median_ms": 1.12,
       "queries_plain": 1,
       "queries_filtered": 1
     }
   },
   "negative_controls": {
     "control-clip": {
-      "tests_run": 68,
-      "seconds": 0.288,
-      "failures": 63,
-      "errors": 7,
+      "tests_run": 82,
+      "seconds": 0.391,
+      "failures": 67,
+      "errors": 4,
       "failing_tests": [
         "test_aria_controls_points_at_an_existing_drawer_id",
         "test_boundary_payload_matrix_is_422_and_stores_nothing",
@@ -43,6 +43,7 @@
         "test_checklist_of_another_bridge_is_422_and_key_stays_usable",
         "test_checklist_of_same_bridge_is_stored_and_echoed",
         "test_client_key_is_generated_once_and_stored_with_the_queue_entry",
+        "test_combined_filters",
         "test_concurrent_distinct_keys_each_land_once",
         "test_concurrent_retries_store_one_row",
         "test_drawer_aria_markup",
@@ -91,14 +92,15 @@
       ]
     },
     "control-ui": {
-      "tests_run": 68,
-      "seconds": 0.264,
-      "failures": 43,
-      "errors": 7,
+      "tests_run": 82,
+      "seconds": 0.392,
+      "failures": 47,
+      "errors": 4,
       "failing_tests": [
         "test_boundary_payload_matrix_is_422_and_stores_nothing",
         "test_checklist_of_another_bridge_is_422_and_key_stays_usable",
         "test_checklist_of_same_bridge_is_stored_and_echoed",
+        "test_combined_filters",
         "test_concurrent_distinct_keys_each_land_once",
         "test_concurrent_retries_store_one_row",
         "test_duplicate_key_with_different_payload_replays_original",
@@ -130,8 +132,8 @@
       ]
     },
     "control-backend": {
-      "tests_run": 68,
-      "seconds": 0.782,
+      "tests_run": 82,
+      "seconds": 0.751,
       "failures": 20,
       "errors": 0,
       "failing_tests": [
@@ -158,8 +160,8 @@
       ]
     },
     "control-keyless": {
-      "tests_run": 68,
-      "seconds": 1.199,
+      "tests_run": 82,
+      "seconds": 1.762,
       "failures": 16,
       "errors": 4,
       "failing_tests": [
@@ -182,13 +184,15 @@
       ]
     },
     "control-status": {
-      "tests_run": 68,
-      "seconds": 0.734,
-      "failures": 27,
+      "tests_run": 82,
+      "seconds": 1.077,
+      "failures": 31,
       "errors": 0,
       "failing_tests": [
         "test_boundary_payload_matrix_is_422_and_stores_nothing",
         "test_checklist_of_another_bridge_is_422_and_key_stays_usable",
+        "test_checklist_status_update_and_validation",
+        "test_export_csv_and_json_downloads",
         "test_invalid_replay_is_422_and_original_row_untouched",
         "test_invalid_severity_is_422_with_field_errors",
         "test_malformed_json_is_422",
@@ -196,6 +200,8 @@
         "test_missing_note_is_422",
         "test_partial_queue_flush_keeps_good_rows_and_retry_completes",
         "test_rejected_payload_does_not_consume_the_key",
+        "test_risk_queue_is_ranked_and_filterable",
+        "test_schedule_and_renewal_reports",
         "test_unknown_bridge_is_422",
         "test_unknown_or_boolean_checklist_is_422"
       ]
@@ -208,32 +214,32 @@
           "scrollWidth": 1440,
           "clientWidth": 1440,
           "minTargetH": 28,
-          "minTargetW": 52.890625,
+          "minTargetW": 50.890625,
           "drawerToggleVisible": false,
           "ariaExpanded": null,
           "viewport": "1440x900"
         },
         {
-          "scrollWidth": 1306,
+          "scrollWidth": 1300,
           "clientWidth": 768,
           "minTargetH": 28,
-          "minTargetW": 52.890625,
+          "minTargetW": 50.890625,
           "drawerToggleVisible": false,
           "ariaExpanded": null,
           "viewport": "768x1024"
         },
         {
-          "scrollWidth": 1306,
+          "scrollWidth": 1300,
           "clientWidth": 390,
           "minTargetH": 28,
-          "minTargetW": 52.890625,
+          "minTargetW": 50.890625,
           "drawerToggleVisible": false,
           "ariaExpanded": null,
           "viewport": "390x844"
         }
       ],
       "drawer": "toggle missing",
-      "scrollWidth": 1306,
+      "scrollWidth": 1300,
       "clientWidth": 390,
       "severity": "low",
       "query": "?district=Northbank&severity=high",
@@ -382,15 +388,15 @@
   "postgres_live": [
     "server: PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit",
     "case: reference on PostgreSQL database bridge_ref",
-    "bridges list p95_ms=1.25 median_ms=0.89",
+    "bridges list p95_ms=1.31 median_ms=1.21",
     "bridges list queries plain=1 filtered=1",
-    "Ran 68 tests in 1.146s",
+    "Ran 82 tests in 1.328s",
     "OK",
     "exit_code: 0",
     "case: alternate on PostgreSQL database bridge_alt",
-    "bridges list p95_ms=1.67 median_ms=1.25",
+    "bridges list p95_ms=1.61 median_ms=1.33",
     "bridges list queries plain=1 filtered=1",
-    "Ran 68 tests in 1.197s",
+    "Ran 82 tests in 1.293s",
     "OK",
     "exit_code: 0",
     "postgres live check: OK"

@@ -1,19 +1,18 @@
 """Deterministic synthetic fixtures, seed 619137.
 
 Generates 16 bridges across 4 districts, 6 span checklists per bridge
-(96 rows) and 72 findings. Every value is invented; no real bridge,
-inspector or municipality data appears anywhere in the fixtures.
+(96 rows), 72 findings and a small activity history. Every value is
+invented; no real bridge, inspector or municipality data appears anywhere
+in the fixtures. Rerunning the seed refreshes the same rows in place.
 """
+
 import random
 from decimal import Decimal
 
-from .models import Bridge, Finding, SpanChecklist
+from .domain import DISTRICTS, ELEMENTS, RIVERS, SEVERITIES
+from .models import Bridge, Finding, InspectionEvent, SpanChecklist
 
 SEED = 619137
-DISTRICTS = ["Northbank", "Eastvale", "Southmere", "Westford"]
-RIVERS = ["River Alder", "River Bex", "River Corin", "River Dace", "River Esk", "River Fenn"]
-ELEMENTS = ["deck", "girder", "bearing", "pier", "abutment", "railing"]
-SEVERITIES = ["low", "medium", "high", "critical"]
 NOTES = [
     "Surface spalling near expansion joint",
     "Corrosion staining on bearing shelf",
@@ -23,15 +22,19 @@ NOTES = [
     "Blocked drainage scupper",
     "Paint breakdown on cross bracing",
     "Settlement step at approach slab",
+    "Vegetation growth at abutment wing wall",
+    "Worn anti skid surfacing on approach",
+    "Rust weep below deck drainage outlet",
+    "Displaced kerb unit near pedestrian refuge",
 ]
 
+CHECKLIST_STATUSES = ["pending", "done", "flagged"]
 
-def seed_all():
-    """Idempotently populate fixtures; returns (bridges, checklists, findings)."""
-    rng = random.Random(SEED)
+
+def _seed_bridges(rng):
     bridges = []
     for index in range(16):
-        bridge, _ = Bridge.objects.update_or_create(
+        bridge, _created = Bridge.objects.update_or_create(
             name=f"Bridge B-{index + 1:02d}",
             defaults={
                 "district": DISTRICTS[index % len(DISTRICTS)],
@@ -42,26 +45,61 @@ def seed_all():
             },
         )
         bridges.append(bridge)
+    return bridges
 
+
+def _seed_checklists(rng, bridges):
     checklists = []
     for bridge in bridges:
         for span_no, element in enumerate(ELEMENTS, start=1):
-            checklist, _ = SpanChecklist.objects.update_or_create(
+            checklist, _created = SpanChecklist.objects.update_or_create(
                 bridge=bridge,
                 span_no=span_no,
-                defaults={"element": element, "status": rng.choice(["pending", "done", "flagged"])},
+                defaults={
+                    "element": element,
+                    "status": rng.choice(CHECKLIST_STATUSES),
+                },
             )
             checklists.append(checklist)
+    return checklists
 
-    if Finding.objects.count() == 0:
-        for number in range(72):
-            checklist = checklists[rng.randrange(len(checklists))]
-            Finding.objects.create(
-                bridge=checklist.bridge,
-                checklist=checklist,
-                severity=SEVERITIES[rng.randrange(len(SEVERITIES))],
-                note=NOTES[rng.randrange(len(NOTES))],
-                idempotency_key=f"seed-finding-{number:03d}",
-            )
 
+def _seed_findings(rng, checklists):
+    if Finding.objects.count() != 0:
+        return
+    for number in range(72):
+        checklist = checklists[rng.randrange(len(checklists))]
+        Finding.objects.create(
+            bridge=checklist.bridge,
+            checklist=checklist,
+            severity=SEVERITIES[rng.randrange(len(SEVERITIES))],
+            note=NOTES[rng.randrange(len(NOTES))],
+            idempotency_key=f"seed-finding-{number:03d}",
+        )
+
+
+def _seed_events(bridges):
+    if InspectionEvent.objects.filter(kind="seeded").exists():
+        return
+    InspectionEvent.objects.create(
+        kind="seeded",
+        summary="Deterministic register seeded with 16 bridges and 72 findings",
+        actor="seed",
+    )
+    for bridge in bridges[:4]:
+        InspectionEvent.objects.create(
+            kind="review_opened",
+            summary=f"Quarterly review opened for {bridge.name}",
+            bridge=bridge,
+            actor="seed",
+        )
+
+
+def seed_all():
+    """Idempotently populate fixtures; returns (bridges, checklists, findings)."""
+    rng = random.Random(SEED)
+    bridges = _seed_bridges(rng)
+    checklists = _seed_checklists(rng, bridges)
+    _seed_findings(rng, checklists)
+    _seed_events(bridges)
     return Bridge.objects.count(), SpanChecklist.objects.count(), Finding.objects.count()

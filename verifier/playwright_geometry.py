@@ -16,6 +16,8 @@ import json
 import os
 import subprocess
 import sys
+
+sys.dont_write_bytecode = True
 import tempfile
 import time
 import urllib.request
@@ -191,14 +193,15 @@ def main():
     env = dict(os.environ)
     env["BRIDGE_SQLITE_PATH"] = str(Path(tmp) / "geometry.sqlite3")
     env["DJANGO_DEBUG"] = "1"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     env.pop("POSTGRES_HOST", None)
     python = sys.executable
-    subprocess.run([python, "manage.py", "migrate", "--noinput"], cwd=TARGET, env=env,
+    subprocess.run([python, "-B", "manage.py", "migrate", "--noinput"], cwd=TARGET, env=env,
                    check=True, capture_output=True, text=True)
-    subprocess.run([python, "seed_bridges.py"], cwd=TARGET, env=env,
+    subprocess.run([python, "-B", "seed_bridges.py"], cwd=TARGET, env=env,
                    check=True, capture_output=True, text=True)
     server = subprocess.Popen(
-        [python, "manage.py", "runserver", f"127.0.0.1:{PORT}", "--noreload"],
+        [python, "-B", "manage.py", "runserver", f"127.0.0.1:{PORT}", "--noreload"],
         cwd=TARGET, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     failures = []

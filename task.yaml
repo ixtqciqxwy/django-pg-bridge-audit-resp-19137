@@ -4,7 +4,8 @@ category: B5
 difficulty: hard
 stack:
   framework: Django 5.1.4
-  database: PostgreSQL 16
+  database: PostgreSQL 16.4 via pg8000 1.31.2 and django-pg8000 0.0.5
+  version: 3.0.0
   runtime: Python 3.12
 seed: 619137
 viewports:
@@ -38,8 +39,18 @@ fixtures:
 entrypoints:
   workspace: workspace/
   reference_solution: solution/solve.sh
+  reference_patch: solution/reference.patch
   alternate_solution: solution/alt_impl/apply_alt_impl.sh
+  alternate_patch: solution/alt_impl.patch
   verifier: verifier/run_verifier.sh
+  live_http_check: verifier/live_http_check.py
+  compliance_scan: audit/compliance_scan.py
+  milestones: milestones/DAG.json
+compose_services:
+  - db postgres 16.4 with pg_isready healthcheck
+  - api django application with healthz healthcheck
+  - solve candidate workspace shell
+  - verify behaviour suite and live HTTP checks on the internal network
 acceptance:
   - AC1 complete task package with instruction, workspace, reference and verifier
   - AC2 environment starts independently and reproduces from the deterministic seed

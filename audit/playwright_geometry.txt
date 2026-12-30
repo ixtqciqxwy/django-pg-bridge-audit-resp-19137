@@ -1,13 +1,13 @@
 playwright geometry and interaction, Chromium headless shell
-command: /tmp/venv19137/bin/python verifier/playwright_geometry.py <workspace-copy>
+command: /tmp/bridge19137-venv/bin/python verifier/playwright_geometry.py <workspace-copy>
 case: nop
-{"scrollWidth": 1440, "clientWidth": 1440, "minTargetH": 28, "minTargetW": 52.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "1440x900"}
-{"scrollWidth": 1306, "clientWidth": 768, "minTargetH": 28, "minTargetW": 52.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "768x1024"}
-{"scrollWidth": 1306, "clientWidth": 390, "minTargetH": 28, "minTargetW": 52.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "390x844"}
+{"scrollWidth": 1440, "clientWidth": 1440, "minTargetH": 28, "minTargetW": 50.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "1440x900"}
+{"scrollWidth": 1300, "clientWidth": 768, "minTargetH": 28, "minTargetW": 50.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "768x1024"}
+{"scrollWidth": 1300, "clientWidth": 390, "minTargetH": 28, "minTargetW": 50.890625, "drawerToggleVisible": false, "ariaExpanded": null, "viewport": "390x844"}
 {"drawer": "toggle missing"}
 {"scrollWidth": 1440, "clientWidth": 1440, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "1440x900"}
-{"scrollWidth": 1306, "clientWidth": 768, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "768x1024"}
-{"scrollWidth": 1306, "clientWidth": 390, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "390x844"}
+{"scrollWidth": 1300, "clientWidth": 768, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "768x1024"}
+{"scrollWidth": 1300, "clientWidth": 390, "severity": "low", "query": "?district=Northbank&severity=high", "resize_to": "390x844"}
 {"sync_status_while_offline": null}
 {"offline_sync": {"before": 72, "while_offline": 72, "after_reconnect": 72, "after_second_flush": 72}}
 {"ok": false, "failures": ["1440x900 touch target height 28", "768x1024 horizontal overflow", "768x1024 touch target height 28", "768x1024 drawer toggle not visible", "390x844 horizontal overflow", "390x844 touch target height 28", "390x844 drawer toggle not visible", "drawer toggle missing at 390x844", "filter state lost after resize to 1440x900", "filtered page overflow after resize to 768x1024", "filter state lost after resize to 768x1024", "filtered page overflow after resize to 390x844", "filter state lost after resize to 390x844", "sync status live region stayed empty while offline", "offline finding did not land exactly once: 72 to 72"]}

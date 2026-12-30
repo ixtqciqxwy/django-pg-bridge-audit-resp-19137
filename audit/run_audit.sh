@@ -64,25 +64,18 @@ sed -i 's/status=422/status=400/g' "$WORK/control-status/bridges/views.py"
     grep -oE "^(FAIL|ERROR): [a-z_0-9]+" "$WORK/$control.log" | awk '{print $2}' | sort -u | paste -sd, -
   done
 } > audit/negative_controls.txt 2>&1
-cp audit/negative_controls.txt audit/partial_fail_result.txt
+{ echo "partial failure controls summary, derived from the executed negative controls"; cat audit/negative_controls.txt; } > audit/partial_fail_result.txt
 cat audit/negative_controls.txt
 
+"$PYTHON_BIN" -B audit/compliance_scan.py --out-dir audit
+echo "compliance scan exit_code: $?"
 {
-  echo "compliance scan $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "pinned runtime requirements:"
-  cat requirements.txt
-  echo "pinned verifier requirements:"
-  cat requirements-verifier.txt
-  echo "copyleft licence strings in dependency pins (expect none):"
-  grep -iE "gpl|agpl|lgpl|mpl|psycopg" requirements.txt requirements-verifier.txt || echo "none found"
-  echo "spdx inventory copyleft count:"
-  "$PYTHON_BIN" -c "import json; d=json.load(open('audit/spdx_inventory.json')); bad=[x for x in d['dependencies'] if any(k in x['spdx'] for k in ('GPL','MPL'))]; print('dependencies:', len(d['dependencies']), 'copyleft:', len(bad))"
   echo "token pattern scan over repository text files (expect none):"
   grep -rInE "(ghp|gho|github_pat|cph)_[A-Za-z0-9_]{12,}|BEGIN (OPENSSH|RSA|EC) PRIVATE KEY" \
     --exclude-dir=.git --exclude=SHA256SUMS --exclude=compliance_scan.txt . || echo "none found"
   echo "seed determinism markers:"
   grep -rn "619137" workspace/bridges/seed_data.py task.yaml | head -5
-} > audit/compliance_scan.txt 2>&1
+} >> audit/compliance_scan.txt 2>&1
 cat audit/compliance_scan.txt
 
 "$PYTHON_BIN" verifier/check_postgres_backend.py > audit/postgres_backend_check.txt 2>&1
@@ -123,17 +116,17 @@ cat audit/benchmark.txt
 
 {
   echo "quality gates $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "command: $PYTHON_BIN -m ruff check workspace verifier oracle/bridges/views.py alt/bridges/views.py"
+  echo "command: $PYTHON_BIN -m ruff check workspace verifier audit/compliance_scan.py oracle/bridges/views.py alt/bridges/views.py alt/bridges/services.py"
   if "$PYTHON_BIN" -m ruff --version 2>/dev/null; then
-    "$PYTHON_BIN" -m ruff check --no-cache workspace verifier "$WORK/oracle/bridges/views.py" "$WORK/alt/bridges/views.py" 2>&1
+    "$PYTHON_BIN" -m ruff check --no-cache workspace verifier audit/compliance_scan.py "$WORK/oracle/bridges/views.py" "$WORK/alt/bridges/views.py" "$WORK/alt/bridges/services.py" 2>&1
     echo "ruff exit_code: $?"
   else
     echo "ruff not installed for $PYTHON_BIN"
   fi
   echo "command: git apply --check solution/reference.patch"
   git apply --check solution/reference.patch && echo "reference patch applies cleanly"
-  echo "command: git apply --check solution/alt_impl/alt_impl.patch"
-  git apply --check solution/alt_impl/alt_impl.patch && echo "alternate patch applies cleanly"
+  echo "command: git apply --check solution/alt_impl.patch"
+  git apply --check solution/alt_impl.patch && echo "alternate patch applies cleanly"
   echo "command: $PYTHON_BIN verifier/seed_digest.py (twice)"
   "$PYTHON_BIN" verifier/seed_digest.py
   "$PYTHON_BIN" verifier/seed_digest.py

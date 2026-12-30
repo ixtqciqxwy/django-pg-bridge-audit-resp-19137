@@ -1,9 +1,9 @@
 case: nop unmodified workspace
-command: PYTHON=/tmp/venv19137/bin/python bash verifier/run_verifier.sh /tmp/tmp.8bOcLfnIIm/nop
-started_utc: 2026-12-28T17:55:37Z
-verifier target: /tmp/tmp.8bOcLfnIIm/nop
-verifier python: /tmp/venv19137/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.8bOcLfnIIm/nop/staticfiles/
+command: PYTHON=/tmp/bridge19137-venv/bin/python bash verifier/run_verifier.sh /tmp/tmp.PkfIQeZSNM/nop
+started_utc: 2026-12-30T19:28:08Z
+verifier target: /tmp/tmp.PkfIQeZSNM/nop
+verifier python: /tmp/bridge19137-venv/bin/python
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/bridge19137-venv/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.PkfIQeZSNM/nop/staticfiles/
   mw_instance = middleware(adapted_handler)
 
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='boolean bridge_id') ... FAIL
@@ -13,14 +13,14 @@ test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidat
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='missing bridge_id') ... FAIL
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='uppercase severity') ... FAIL
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='null severity') ... FAIL
-  test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='numeric note') ... ERROR
+  test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='numeric note') ... FAIL
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='null note') ... FAIL
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='empty object') ... FAIL
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='overlong key') ... FAIL
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='whitespace key') ... FAIL
-  test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json array body') ... ERROR
+  test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json array body') ... FAIL
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='empty body') ... FAIL
-  test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json string body') ... ERROR
+  test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json string body') ... FAIL
 test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... FAIL
 test_long_and_unicode_notes_round_trip_intact (__main__.BoundaryValidationTests.test_long_and_unicode_notes_round_trip_intact) ... ERROR
 test_note_whitespace_is_trimmed_before_storage (__main__.BoundaryValidationTests.test_note_whitespace_is_trimmed_before_storage) ... ERROR
@@ -56,7 +56,7 @@ test_unknown_district_returns_empty_api_and_page (__main__.FilterInvariantTests.
 test_audit_page_keeps_review_table (__main__.FixtureAndDesktopParityTests.test_audit_page_keeps_review_table) ... ok
 test_bridges_list_desktop_parity (__main__.FixtureAndDesktopParityTests.test_bridges_list_desktop_parity) ... ok
 test_bridges_list_p95_under_120ms (__main__.FixtureAndDesktopParityTests.test_bridges_list_p95_under_120ms) ... ok
-test_combined_filters (__main__.FixtureAndDesktopParityTests.test_combined_filters) ... ok
+test_combined_filters (__main__.FixtureAndDesktopParityTests.test_combined_filters) ... FAIL
 test_district_filter (__main__.FixtureAndDesktopParityTests.test_district_filter) ... ok
 test_seed_counts_are_deterministic (__main__.FixtureAndDesktopParityTests.test_seed_counts_are_deterministic) ... ok
 test_seed_rerun_is_idempotent (__main__.FixtureAndDesktopParityTests.test_seed_rerun_is_idempotent) ... ok
@@ -65,6 +65,20 @@ test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_concurr
 test_different_key_creates_new_row (__main__.IdempotentSyncTests.test_different_key_creates_new_row) ... ok
 test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays) ... FAIL
 test_bridges_list_stays_within_query_budget (__main__.QueryBudgetTests.test_bridges_list_stays_within_query_budget) ... ok
+test_catalogue_lists_programme_vocabulary (__main__.ReportingEndpointTests.test_catalogue_lists_programme_vocabulary) ... ok
+test_checklist_status_update_and_validation (__main__.ReportingEndpointTests.test_checklist_status_update_and_validation) ... ok
+test_detail_payload_carries_completion_and_counts (__main__.ReportingEndpointTests.test_detail_payload_carries_completion_and_counts) ... ok
+test_digest_and_events_endpoints (__main__.ReportingEndpointTests.test_digest_and_events_endpoints) ... ok
+test_element_and_backlog_reports (__main__.ReportingEndpointTests.test_element_and_backlog_reports) ... ok
+test_export_csv_and_json_downloads (__main__.ReportingEndpointTests.test_export_csv_and_json_downloads) ... ok
+test_healthz_reports_ready_with_counts (__main__.ReportingEndpointTests.test_healthz_reports_ready_with_counts) ... ok
+test_import_validation_reports_bad_rows (__main__.ReportingEndpointTests.test_import_validation_reports_bad_rows) ... ok
+test_overview_and_district_report_agree (__main__.ReportingEndpointTests.test_overview_and_district_report_agree) ... ok
+test_preferences_round_trip_through_cookie (__main__.ReportingEndpointTests.test_preferences_round_trip_through_cookie) ... ok
+test_quality_report_checks_whole_register (__main__.ReportingEndpointTests.test_quality_report_checks_whole_register) ... ok
+test_ranked_search_matches_river_and_district (__main__.ReportingEndpointTests.test_ranked_search_matches_river_and_district) ... ok
+test_risk_queue_is_ranked_and_filterable (__main__.ReportingEndpointTests.test_risk_queue_is_ranked_and_filterable) ... ok
+test_schedule_and_renewal_reports (__main__.ReportingEndpointTests.test_schedule_and_renewal_reports) ... ok
 test_breakpoints_cover_drawer_and_card_widths (__main__.ResponsiveContractTests.test_breakpoints_cover_drawer_and_card_widths) ... FAIL
 test_drawer_aria_markup (__main__.ResponsiveContractTests.test_drawer_aria_markup) ... FAIL
 test_drawer_js_escape_and_aria_toggle (__main__.ResponsiveContractTests.test_drawer_js_escape_and_aria_toggle) ... FAIL
@@ -97,130 +111,16 @@ test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ...
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... FAIL
 
 ======================================================================
-ERROR: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='numeric note')
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 545, in test_boundary_payload_matrix_is_422_and_stores_nothing
-    response = post_finding(client, payload, key=key)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 58, in post_finding
-    return client.post(
-           ^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 1158, in post
-    response = super().post(
-               ^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 503, in post
-    return self.generic(
-           ^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 676, in generic
-    return self.request(**r)
-           ^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 1092, in request
-    self.check_exception(response)
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 805, in check_exception
-    raise exc_value
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
-    response = get_response(request)
-               ^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
-    response = wrapped_callback(request, *callback_args, **callback_kwargs)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/csrf.py", line 65, in _view_wrapper
-    return view_func(request, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
-    return func(request, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.8bOcLfnIIm/nop/bridges/views.py", line 68, in api_findings
-    note = (payload.get("note") or "").strip()
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: 'int' object has no attribute 'strip'
-
-======================================================================
-ERROR: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json array body')
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 556, in test_boundary_payload_matrix_is_422_and_stores_nothing
-    response = client.post(
-               ^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 1158, in post
-    response = super().post(
-               ^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 503, in post
-    return self.generic(
-           ^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 676, in generic
-    return self.request(**r)
-           ^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 1092, in request
-    self.check_exception(response)
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 805, in check_exception
-    raise exc_value
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
-    response = get_response(request)
-               ^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
-    response = wrapped_callback(request, *callback_args, **callback_kwargs)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/csrf.py", line 65, in _view_wrapper
-    return view_func(request, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
-    return func(request, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.8bOcLfnIIm/nop/bridges/views.py", line 66, in api_findings
-    bridge_id = payload.get("bridge_id")
-                ^^^^^^^^^^^
-AttributeError: 'list' object has no attribute 'get'
-
-======================================================================
-ERROR: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json string body')
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 556, in test_boundary_payload_matrix_is_422_and_stores_nothing
-    response = client.post(
-               ^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 1158, in post
-    response = super().post(
-               ^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 503, in post
-    return self.generic(
-           ^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 676, in generic
-    return self.request(**r)
-           ^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 1092, in request
-    self.check_exception(response)
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/test/client.py", line 805, in check_exception
-    raise exc_value
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
-    response = get_response(request)
-               ^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
-    response = wrapped_callback(request, *callback_args, **callback_kwargs)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/csrf.py", line 65, in _view_wrapper
-    return view_func(request, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/views/decorators/http.py", line 64, in inner
-    return func(request, *args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.8bOcLfnIIm/nop/bridges/views.py", line 66, in api_findings
-    bridge_id = payload.get("bridge_id")
-                ^^^^^^^^^^^
-AttributeError: 'str' object has no attribute 'get'
-
-======================================================================
 ERROR: test_long_and_unicode_notes_round_trip_intact (__main__.BoundaryValidationTests.test_long_and_unicode_notes_round_trip_intact)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 598, in test_long_and_unicode_notes_round_trip_intact
     stored = Finding.objects.get(idempotency_key="verifier-key-long-note")
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
+  File "/tmp/bridge19137-venv/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
     return getattr(self.get_queryset(), name)(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/db/models/query.py", line 649, in get
+  File "/tmp/bridge19137-venv/lib/python3.12/site-packages/django/db/models/query.py", line 649, in get
     raise self.model.DoesNotExist(
 bridges.models.Finding.DoesNotExist: Finding matching query does not exist.
 
@@ -231,10 +131,10 @@ Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 586, in test_note_whitespace_is_trimmed_before_storage
     stored = Finding.objects.get(idempotency_key="verifier-key-trimmed-note")
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
+  File "/tmp/bridge19137-venv/lib/python3.12/site-packages/django/db/models/manager.py", line 87, in manager_method
     return getattr(self.get_queryset(), name)(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/venv19137/lib/python3.12/site-packages/django/db/models/query.py", line 649, in get
+  File "/tmp/bridge19137-venv/lib/python3.12/site-packages/django/db/models/query.py", line 649, in get
     raise self.model.DoesNotExist(
 bridges.models.Finding.DoesNotExist: Finding matching query does not exist.
 
@@ -262,7 +162,7 @@ FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryV
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 546, in test_boundary_payload_matrix_is_422_and_stores_nothing
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 73, "duplicate": false}'
+AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ======================================================================
 FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='string bridge_id')
@@ -270,7 +170,7 @@ FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryV
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 546, in test_boundary_payload_matrix_is_422_and_stores_nothing
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 74, "duplicate": false}'
+AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ======================================================================
 FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='float bridge_id')
@@ -278,7 +178,7 @@ FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryV
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 546, in test_boundary_payload_matrix_is_422_and_stores_nothing
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 75, "duplicate": false}'
+AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ======================================================================
 FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='null bridge_id')
@@ -313,6 +213,14 @@ Traceback (most recent call last):
 AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ======================================================================
+FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='numeric note')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 546, in test_boundary_payload_matrix_is_422_and_stores_nothing
+    self.assertEqual(response.status_code, 422, response.content[:200])
+AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
+
+======================================================================
 FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='null note')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
@@ -334,7 +242,7 @@ FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryV
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 546, in test_boundary_payload_matrix_is_422_and_stores_nothing
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 76, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 73, "duplicate": false}'
 
 ======================================================================
 FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='whitespace key')
@@ -342,10 +250,26 @@ FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryV
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 546, in test_boundary_payload_matrix_is_422_and_stores_nothing
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 77, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 74, "duplicate": false}'
+
+======================================================================
+FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json array body')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 562, in test_boundary_payload_matrix_is_422_and_stores_nothing
+    self.assertEqual(response.status_code, 422, response.content[:200])
+AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ======================================================================
 FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='empty body')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 562, in test_boundary_payload_matrix_is_422_and_stores_nothing
+    self.assertEqual(response.status_code, 422, response.content[:200])
+AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
+
+======================================================================
+FAIL: test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='json string body')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 562, in test_boundary_payload_matrix_is_422_and_stores_nothing
@@ -366,7 +290,7 @@ FAIL: test_search_composes_with_district_and_severity (__main__.BridgeDetailAndS
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 868, in test_search_composes_with_district_and_severity
     self.assertEqual(body["count"], expected)
-AssertionError: 4 != 3
+AssertionError: 4 != 2
 
 ======================================================================
 FAIL: test_search_query_matches_name_river_and_district (__main__.BridgeDetailAndSearchTests.test_search_query_matches_name_river_and_district)
@@ -389,7 +313,7 @@ FAIL: test_search_with_no_match_returns_empty_and_page_keeps_query (__main__.Bri
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 873, in test_search_with_no_match_returns_empty_and_page_keeps_query
     self.assertEqual(body, {"count": 0, "results": []})
-AssertionError: {'count': 16, 'results': [{'id': 1, 'name': 'Bridge[1970 chars] 4}]} != {'count': 0, 'results': []}
+AssertionError: {'count': 16, 'results': [{'id': 1, 'name': 'Bridge[1970 chars] 3}]} != {'count': 0, 'results': []}
 Diff is 3567 characters long. Set self.maxDiff to None to see it.
 
 ======================================================================
@@ -398,7 +322,7 @@ FAIL: test_checklist_of_another_bridge_is_422_and_key_stays_usable (__main__.Che
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 717, in test_checklist_of_another_bridge_is_422_and_key_stays_usable
     self.assertEqual(rejected.status_code, 422, rejected.content[:200])
-AssertionError: 201 != 422 : b'{"id": 82, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 79, "duplicate": false}'
 
 ======================================================================
 FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='unknown')
@@ -406,7 +330,7 @@ FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 748, in test_unknown_or_boolean_checklist_is_422
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 84, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 81, "duplicate": false}'
 
 ======================================================================
 FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='boolean')
@@ -414,7 +338,7 @@ FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 748, in test_unknown_or_boolean_checklist_is_422
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 85, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 82, "duplicate": false}'
 
 ======================================================================
 FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.test_unknown_or_boolean_checklist_is_422) (case='string')
@@ -422,7 +346,7 @@ FAIL: test_unknown_or_boolean_checklist_is_422 (__main__.ChecklistCouplingTests.
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 748, in test_unknown_or_boolean_checklist_is_422
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 86, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 83, "duplicate": false}'
 
 ======================================================================
 FAIL: test_concurrent_distinct_keys_each_land_once (__main__.CoupledSyncFaultTests.test_concurrent_distinct_keys_each_land_once)
@@ -433,11 +357,11 @@ Traceback (most recent call last):
 AssertionError: Items in the second set but not the first:
 'verifier-distinct-1'
 'verifier-distinct-0'
+'verifier-distinct-3'
+'verifier-distinct-7'
+'verifier-distinct-2'
 'verifier-distinct-6'
 'verifier-distinct-4'
-'verifier-distinct-7'
-'verifier-distinct-3'
-'verifier-distinct-2'
 'verifier-distinct-5'
 
 ======================================================================
@@ -454,7 +378,7 @@ FAIL: test_mixed_duplicate_and_distinct_concurrent_retries (__main__.CoupledSync
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 401, in test_mixed_duplicate_and_distinct_concurrent_retries
     self.assertEqual(len(shared_ids), 1, results)
-AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 97), ('verifier-mixed-shared', 201, 99), ('verifier-mixed-shared', 201, 96), ('verifier-mixed-shared', 201, 98), ('verifier-mixed-shared', 201, 105), ('verifier-mixed-shared', 201, 103), ('verifier-mixed-solo-0', 201, 104), ('verifier-mixed-solo-1', 201, 101), ('verifier-mixed-solo-2', 201, 102), ('verifier-mixed-solo-3', 201, 100)]
+AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 93), ('verifier-mixed-shared', 201, 94), ('verifier-mixed-shared', 201, 100), ('verifier-mixed-shared', 201, 95), ('verifier-mixed-shared', 201, 97), ('verifier-mixed-shared', 201, 102), ('verifier-mixed-solo-0', 201, 98), ('verifier-mixed-solo-1', 201, 96), ('verifier-mixed-solo-2', 201, 101), ('verifier-mixed-solo-3', 201, 99)]
 
 ======================================================================
 FAIL: test_open_findings_counter_increments_once_despite_retries (__main__.CoupledSyncFaultTests.test_open_findings_counter_increments_once_despite_retries)
@@ -508,7 +432,7 @@ FAIL: test_synced_finding_appears_once_in_severity_filter (__main__.CoupledSyncF
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 507, in test_synced_finding_appears_once_in_severity_filter
     self.assertNotIn(bridge.id, before_ids)
-AssertionError: 3 unexpectedly found in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+AssertionError: 5 unexpectedly found in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 ======================================================================
 FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.FilterInvariantTests.test_every_severity_filter_matches_database_without_duplicates) (severity='low')
@@ -516,20 +440,18 @@ FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.F
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 615, in test_every_severity_filter_matches_database_without_duplicates
     self.assertEqual([row["id"] for row in body["results"]], expected_ids)
-AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 4, 5, 6, 7, 8, 13, 14, 15, 16]
+AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 3, 4, 5, 6, 7, 8, 16]
 
-First differing element 2:
-3
-4
+First differing element 8:
+9
+16
 
-First list contains 5 additional elements.
-First extra element 11:
-12
+First list contains 7 additional elements.
+First extra element 9:
+10
 
 - [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
-?        ---              ---------------
-
-+ [1, 2, 4, 5, 6, 7, 8, 13, 14, 15, 16]
++ [1, 2, 3, 4, 5, 6, 7, 8, 16]
 
 ======================================================================
 FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.FilterInvariantTests.test_every_severity_filter_matches_database_without_duplicates) (severity='medium')
@@ -537,18 +459,20 @@ FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.F
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 615, in test_every_severity_filter_matches_database_without_duplicates
     self.assertEqual([row["id"] for row in body["results"]], expected_ids)
-AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 3, 5, 6, 8, 10, 15, 16]
+AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 15, 16]
 
-First differing element 3:
-4
-5
+First differing element 5:
+6
+8
 
-First list contains 7 additional elements.
-First extra element 9:
-10
+First list contains 4 additional elements.
+First extra element 12:
+13
 
 - [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
-+ [1, 2, 3, 5, 6, 8, 10, 15, 16]
+?                 ------          ----        ----
+
++ [1, 2, 3, 4, 5, 8, 9, 10, 12, 13, 15, 16]
 
 ======================================================================
 FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.FilterInvariantTests.test_every_severity_filter_matches_database_without_duplicates) (severity='high')
@@ -556,20 +480,20 @@ FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.F
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 615, in test_every_severity_filter_matches_database_without_duplicates
     self.assertEqual([row["id"] for row in body["results"]], expected_ids)
-AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16]
+AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15]
 
-First differing element 6:
-7
-8
+First differing element 4:
+5
+6
 
-First list contains 2 additional elements.
-First extra element 14:
-15
+First list contains 4 additional elements.
+First extra element 12:
+13
 
 - [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
-?                    ---          ----
+?              ---   ---     ----                   ----
 
-+ [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16]
++ [1, 2, 3, 4, 6, 8, 9, 11, 12, 13, 14, 15]
 
 ======================================================================
 FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.FilterInvariantTests.test_every_severity_filter_matches_database_without_duplicates) (severity='critical')
@@ -577,20 +501,18 @@ FAIL: test_every_severity_filter_matches_database_without_duplicates (__main__.F
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 615, in test_every_severity_filter_matches_database_without_duplicates
     self.assertEqual([row["id"] for row in body["results"]], expected_ids)
-AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13]
+AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] != [1, 2, 3, 4, 5, 7, 9, 11, 12]
 
-First differing element 3:
-4
-5
+First differing element 5:
+6
+7
 
-First list contains 5 additional elements.
-First extra element 11:
-12
+First list contains 7 additional elements.
+First extra element 9:
+10
 
 - [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
-?           ---                       ----  ------------
-
-+ [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13]
++ [1, 2, 3, 4, 5, 7, 9, 11, 12]
 
 ======================================================================
 FAIL: test_filter_values_are_whitespace_trimmed (__main__.FilterInvariantTests.test_filter_values_are_whitespace_trimmed)
@@ -598,7 +520,15 @@ FAIL: test_filter_values_are_whitespace_trimmed (__main__.FilterInvariantTests.t
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 634, in test_filter_values_are_whitespace_trimmed
     self.assertEqual(body["count"], expected)
-AssertionError: 0 != 4
+AssertionError: 0 != 3
+
+======================================================================
+FAIL: test_combined_filters (__main__.FixtureAndDesktopParityTests.test_combined_filters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 108, in test_combined_filters
+    self.assertEqual(body["count"], expected)
+AssertionError: 4 != 3
 
 ======================================================================
 FAIL: test_severity_filter_actually_filters (__main__.FixtureAndDesktopParityTests.test_severity_filter_actually_filters)
@@ -606,7 +536,7 @@ FAIL: test_severity_filter_actually_filters (__main__.FixtureAndDesktopParityTes
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 96, in test_severity_filter_actually_filters
     self.assertEqual(body["count"], expected)
-AssertionError: 16 != 11
+AssertionError: 16 != 9
 
 ======================================================================
 FAIL: test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_concurrent_retries_store_one_row)
@@ -614,7 +544,7 @@ FAIL: test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_c
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 170, in test_concurrent_retries_store_one_row
     self.assertEqual(len({row_id for _, row_id in results}), 1, results)
-AssertionError: 6 != 1 : [(201, 112), (201, 116), (201, 113), (201, 114), (201, 115), (201, 117)]
+AssertionError: 6 != 1 : [(201, 109), (201, 110), (201, 111), (201, 114), (201, 112), (201, 113)]
 
 ======================================================================
 FAIL: test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays)
@@ -693,7 +623,7 @@ FAIL: test_touch_targets_at_least_44px (__main__.ResponsiveContractTests.test_to
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 269, in test_touch_targets_at_least_44px
     self.assertRegex(CSS, r"min-height\s*:\s*(4[4-9]|[5-9]\d|\d{3,})px")
-AssertionError: Regex didn't match: 'min-height\\s*:\\s*(4[4-9]|[5-9]\\d|\\d{3,})px' not found in '/* Initial desktop only stylesheet.\n   Deliberate defects: fixed 1280px layout, 1100px table minimum,\n   28px controls, no breakpoints, no drawer behaviour. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n}\n'
+AssertionError: Regex didn't match: 'min-height\\s*:\\s*(4[4-9]|[5-9]\\d|\\d{3,})px' not found in '/* Bridge inspection portal stylesheet, desktop review layout. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar h1 {\n  font-size: 24px;\n  margin: 0 0 12px;\n}\n\n.sidebar h2 {\n  font-size: 16px;\n  margin: 24px 0 8px;\n}\n\n.sidebar ul {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.sidebar li {\n  margin: 6px 0;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.sidebar a:hover {\n  color: #ffffff;\n  text-decoration: underline;\n}\n\n.sidebar-summary {\n  color: #cfe3f2;\n  font-size: 13px;\n  line-height: 1.5;\n}\n\n.sidebar-note {\n  color: #9db8cc;\n  font-size: 12px;\n  margin-top: 24px;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.content h2 {\n  margin-top: 0;\n}\n\n.summary-strip {\n  display: flex;\n  gap: 12px;\n  margin: 16px 0;\n}\n\n.summary-card {\n  background: #ffffff;\n  border: 1px solid #c9d4dd;\n  padding: 12px 16px;\n  width: 200px;\n}\n\n.summary-value {\n  display: block;\n  font-size: 26px;\n  font-weight: bold;\n  color: #17384f;\n}\n\n.summary-label {\n  display: block;\n  font-size: 12px;\n  color: #52616d;\n  margin-top: 4px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.defect-table thead th {\n  background: #dce6ee;\n}\n\n.defect-table tbody tr:hover {\n  background: #f2f7fb;\n}\n\n.defect-table tr.row-selected {\n  background: #fff3d6;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n  background: #ffffff;\n  border: 1px solid #8aa3b5;\n  color: #17384f;\n}\n\n.btn:hover {\n  background: #e8f0f6;\n}\n\n.submit-btn {\n  background: #17384f;\n  color: #ffffff;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\n.filter-bar label,\n.finding-form label {\n  font-size: 13px;\n  color: #33424f;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n  border: 1px solid #8aa3b5;\n  background: #ffffff;\n}\n\n.panel-row {\n  display: flex;\n  gap: 12px;\n  margin: 20px 0;\n}\n\n.panel {\n  background: #ffffff;\n  border: 1px solid #c9d4dd;\n  padding: 14px 18px;\n  width: 520px;\n}\n\n.panel h3 {\n  margin-top: 0;\n  color: #17384f;\n}\n\n.queue-list,\n.district-list {\n  margin: 0;\n  padding-left: 20px;\n  line-height: 1.7;\n  font-size: 14px;\n}\n\n.form-status {\n  font-size: 13px;\n  color: #52616d;\n  min-height: 18px;\n}\n'
 
 ======================================================================
 FAIL: test_aria_controls_points_at_an_existing_drawer_id (__main__.ResponsiveInteractionContractTests.test_aria_controls_points_at_an_existing_drawer_id)
@@ -709,7 +639,7 @@ FAIL: test_client_key_is_generated_once_and_stored_with_the_queue_entry (__main_
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 674, in test_client_key_is_generated_once_and_stored_with_the_queue_entry
     self.assertIn("randomUUID", JS)
-AssertionError: 'randomUUID' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+AssertionError: 'randomUUID' not found in '// Bridge inspection portal interactions for the desktop review flow.\n(function () {\n  "use strict";\n\n  var form = document.getElementById("finding-form");\n  var status = document.getElementById("form-status");\n\n  function announce(message) {\n    if (status) {\n      status.textContent = message;\n    }\n  }\n\n  function submitFinding(event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    announce("Recording finding...");\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function (response) {\n      if (response.ok) {\n        announce("Finding recorded.");\n        window.location.reload();\n      } else {\n        announce("Finding could not be recorded. Check the values and retry.");\n      }\n    }).catch(function () {\n      announce("Network error while recording the finding.");\n    });\n  }\n\n  if (form) {\n    form.addEventListener("submit", submitFinding);\n  }\n\n  var toggles = document.querySelectorAll(".severity-toggle");\n  toggles.forEach(function (toggle) {\n    toggle.addEventListener("click", function () {\n      var row = toggle.closest("tr");\n      var wasSelected = row.classList.contains("row-selected");\n      document.querySelectorAll(".row-selected").forEach(function (selected) {\n        selected.classList.remove("row-selected");\n      });\n      if (!wasSelected) {\n        row.classList.add("row-selected");\n        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");\n      }\n    });\n  });\n\n  var printButton = document.getElementById("print-review");\n  if (printButton) {\n    printButton.addEventListener("click", function () {\n      window.print();\n    });\n  }\n\n  var districtInput = document.querySelector(\'input[name="district"]\');\n  if (districtInput && districtInput.value) {\n    document.querySelectorAll(".sidebar a").forEach(function (link) {\n      if (link.getAttribute("href") === "/?district=" + districtInput.value) {\n        link.classList.add("district-active");\n      }\n    });\n  }\n})();\n'
 
 ======================================================================
 FAIL: test_escape_closes_drawer_and_returns_focus (__main__.ResponsiveInteractionContractTests.test_escape_closes_drawer_and_returns_focus)
@@ -717,7 +647,7 @@ FAIL: test_escape_closes_drawer_and_returns_focus (__main__.ResponsiveInteractio
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 657, in test_escape_closes_drawer_and_returns_focus
     self.assertIn("Escape", JS)
-AssertionError: 'Escape' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+AssertionError: 'Escape' not found in '// Bridge inspection portal interactions for the desktop review flow.\n(function () {\n  "use strict";\n\n  var form = document.getElementById("finding-form");\n  var status = document.getElementById("form-status");\n\n  function announce(message) {\n    if (status) {\n      status.textContent = message;\n    }\n  }\n\n  function submitFinding(event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    announce("Recording finding...");\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function (response) {\n      if (response.ok) {\n        announce("Finding recorded.");\n        window.location.reload();\n      } else {\n        announce("Finding could not be recorded. Check the values and retry.");\n      }\n    }).catch(function () {\n      announce("Network error while recording the finding.");\n    });\n  }\n\n  if (form) {\n    form.addEventListener("submit", submitFinding);\n  }\n\n  var toggles = document.querySelectorAll(".severity-toggle");\n  toggles.forEach(function (toggle) {\n    toggle.addEventListener("click", function () {\n      var row = toggle.closest("tr");\n      var wasSelected = row.classList.contains("row-selected");\n      document.querySelectorAll(".row-selected").forEach(function (selected) {\n        selected.classList.remove("row-selected");\n      });\n      if (!wasSelected) {\n        row.classList.add("row-selected");\n        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");\n      }\n    });\n  });\n\n  var printButton = document.getElementById("print-review");\n  if (printButton) {\n    printButton.addEventListener("click", function () {\n      window.print();\n    });\n  }\n\n  var districtInput = document.querySelector(\'input[name="district"]\');\n  if (districtInput && districtInput.value) {\n    document.querySelectorAll(".sidebar a").forEach(function (link) {\n      if (link.getAttribute("href") === "/?district=" + districtInput.value) {\n        link.classList.add("district-active");\n      }\n    });\n  }\n})();\n'
 
 ======================================================================
 FAIL: test_phone_breakpoint_collapses_cards_to_one_column (__main__.ResponsiveInteractionContractTests.test_phone_breakpoint_collapses_cards_to_one_column)
@@ -725,15 +655,15 @@ FAIL: test_phone_breakpoint_collapses_cards_to_one_column (__main__.ResponsiveIn
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 669, in test_phone_breakpoint_collapses_cards_to_one_column
     self.assertRegex(
-AssertionError: Regex didn't match: 'grid-template-columns\\s*:\\s*(1fr|minmax\\(\\s*0\\s*,\\s*1fr\\s*\\))\\s*;' not found in '/* Initial desktop only stylesheet.\n   Deliberate defects: fixed 1280px layout, 1100px table minimum,\n   28px controls, no breakpoints, no drawer behaviour. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n}\n'
+AssertionError: Regex didn't match: 'grid-template-columns\\s*:\\s*(1fr|minmax\\(\\s*0\\s*,\\s*1fr\\s*\\))\\s*;' not found in '/* Bridge inspection portal stylesheet, desktop review layout. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar h1 {\n  font-size: 24px;\n  margin: 0 0 12px;\n}\n\n.sidebar h2 {\n  font-size: 16px;\n  margin: 24px 0 8px;\n}\n\n.sidebar ul {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.sidebar li {\n  margin: 6px 0;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.sidebar a:hover {\n  color: #ffffff;\n  text-decoration: underline;\n}\n\n.sidebar-summary {\n  color: #cfe3f2;\n  font-size: 13px;\n  line-height: 1.5;\n}\n\n.sidebar-note {\n  color: #9db8cc;\n  font-size: 12px;\n  margin-top: 24px;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.content h2 {\n  margin-top: 0;\n}\n\n.summary-strip {\n  display: flex;\n  gap: 12px;\n  margin: 16px 0;\n}\n\n.summary-card {\n  background: #ffffff;\n  border: 1px solid #c9d4dd;\n  padding: 12px 16px;\n  width: 200px;\n}\n\n.summary-value {\n  display: block;\n  font-size: 26px;\n  font-weight: bold;\n  color: #17384f;\n}\n\n.summary-label {\n  display: block;\n  font-size: 12px;\n  color: #52616d;\n  margin-top: 4px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.defect-table thead th {\n  background: #dce6ee;\n}\n\n.defect-table tbody tr:hover {\n  background: #f2f7fb;\n}\n\n.defect-table tr.row-selected {\n  background: #fff3d6;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n  background: #ffffff;\n  border: 1px solid #8aa3b5;\n  color: #17384f;\n}\n\n.btn:hover {\n  background: #e8f0f6;\n}\n\n.submit-btn {\n  background: #17384f;\n  color: #ffffff;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\n.filter-bar label,\n.finding-form label {\n  font-size: 13px;\n  color: #33424f;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n  border: 1px solid #8aa3b5;\n  background: #ffffff;\n}\n\n.panel-row {\n  display: flex;\n  gap: 12px;\n  margin: 20px 0;\n}\n\n.panel {\n  background: #ffffff;\n  border: 1px solid #c9d4dd;\n  padding: 14px 18px;\n  width: 520px;\n}\n\n.panel h3 {\n  margin-top: 0;\n  color: #17384f;\n}\n\n.queue-list,\n.district-list {\n  margin: 0;\n  padding-left: 20px;\n  line-height: 1.7;\n  font-size: 14px;\n}\n\n.form-status {\n  font-size: 13px;\n  color: #52616d;\n  min-height: 18px;\n}\n'
 
 ======================================================================
 FAIL: test_queue_entry_is_removed_only_after_server_acknowledgement (__main__.ResponsiveInteractionContractTests.test_queue_entry_is_removed_only_after_server_acknowledgement)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 661, in test_queue_entry_is_removed_only_after_server_acknowledgement
-    self.assertIn("response.ok", JS)
-AssertionError: 'response.ok' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+  File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 662, in test_queue_entry_is_removed_only_after_server_acknowledgement
+    self.assertIn("422", JS)
+AssertionError: '422' not found in '// Bridge inspection portal interactions for the desktop review flow.\n(function () {\n  "use strict";\n\n  var form = document.getElementById("finding-form");\n  var status = document.getElementById("form-status");\n\n  function announce(message) {\n    if (status) {\n      status.textContent = message;\n    }\n  }\n\n  function submitFinding(event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    announce("Recording finding...");\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function (response) {\n      if (response.ok) {\n        announce("Finding recorded.");\n        window.location.reload();\n      } else {\n        announce("Finding could not be recorded. Check the values and retry.");\n      }\n    }).catch(function () {\n      announce("Network error while recording the finding.");\n    });\n  }\n\n  if (form) {\n    form.addEventListener("submit", submitFinding);\n  }\n\n  var toggles = document.querySelectorAll(".severity-toggle");\n  toggles.forEach(function (toggle) {\n    toggle.addEventListener("click", function () {\n      var row = toggle.closest("tr");\n      var wasSelected = row.classList.contains("row-selected");\n      document.querySelectorAll(".row-selected").forEach(function (selected) {\n        selected.classList.remove("row-selected");\n      });\n      if (!wasSelected) {\n        row.classList.add("row-selected");\n        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");\n      }\n    });\n  });\n\n  var printButton = document.getElementById("print-review");\n  if (printButton) {\n    printButton.addEventListener("click", function () {\n      window.print();\n    });\n  }\n\n  var districtInput = document.querySelector(\'input[name="district"]\');\n  if (districtInput && districtInput.value) {\n    document.querySelectorAll(".sidebar a").forEach(function (link) {\n      if (link.getAttribute("href") === "/?district=" + districtInput.value) {\n        link.classList.add("district-active");\n      }\n    });\n  }\n})();\n'
 
 ======================================================================
 FAIL: test_duplicate_key_with_different_payload_replays_original (__main__.SyncSemanticsExtraTests.test_duplicate_key_with_different_payload_replays_original)
@@ -765,7 +695,7 @@ FAIL: test_drawer_traps_tab_focus_while_open (__main__.SyncStatusAndAdaptationCo
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 795, in test_drawer_traps_tab_focus_while_open
     self.assertIn('"Tab"', JS)
-AssertionError: '"Tab"' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+AssertionError: '"Tab"' not found in '// Bridge inspection portal interactions for the desktop review flow.\n(function () {\n  "use strict";\n\n  var form = document.getElementById("finding-form");\n  var status = document.getElementById("form-status");\n\n  function announce(message) {\n    if (status) {\n      status.textContent = message;\n    }\n  }\n\n  function submitFinding(event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    announce("Recording finding...");\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function (response) {\n      if (response.ok) {\n        announce("Finding recorded.");\n        window.location.reload();\n      } else {\n        announce("Finding could not be recorded. Check the values and retry.");\n      }\n    }).catch(function () {\n      announce("Network error while recording the finding.");\n    });\n  }\n\n  if (form) {\n    form.addEventListener("submit", submitFinding);\n  }\n\n  var toggles = document.querySelectorAll(".severity-toggle");\n  toggles.forEach(function (toggle) {\n    toggle.addEventListener("click", function () {\n      var row = toggle.closest("tr");\n      var wasSelected = row.classList.contains("row-selected");\n      document.querySelectorAll(".row-selected").forEach(function (selected) {\n        selected.classList.remove("row-selected");\n      });\n      if (!wasSelected) {\n        row.classList.add("row-selected");\n        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");\n      }\n    });\n  });\n\n  var printButton = document.getElementById("print-review");\n  if (printButton) {\n    printButton.addEventListener("click", function () {\n      window.print();\n    });\n  }\n\n  var districtInput = document.querySelector(\'input[name="district"]\');\n  if (districtInput && districtInput.value) {\n    document.querySelectorAll(".sidebar a").forEach(function (link) {\n      if (link.getAttribute("href") === "/?district=" + districtInput.value) {\n        link.classList.add("district-active");\n      }\n    });\n  }\n})();\n'
 
 ======================================================================
 FAIL: test_failed_flush_retries_with_capped_backoff (__main__.SyncStatusAndAdaptationContractTests.test_failed_flush_retries_with_capped_backoff)
@@ -773,7 +703,7 @@ FAIL: test_failed_flush_retries_with_capped_backoff (__main__.SyncStatusAndAdapt
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 788, in test_failed_flush_retries_with_capped_backoff
     self.assertIn("setTimeout", JS)
-AssertionError: 'setTimeout' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+AssertionError: 'setTimeout' not found in '// Bridge inspection portal interactions for the desktop review flow.\n(function () {\n  "use strict";\n\n  var form = document.getElementById("finding-form");\n  var status = document.getElementById("form-status");\n\n  function announce(message) {\n    if (status) {\n      status.textContent = message;\n    }\n  }\n\n  function submitFinding(event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    announce("Recording finding...");\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function (response) {\n      if (response.ok) {\n        announce("Finding recorded.");\n        window.location.reload();\n      } else {\n        announce("Finding could not be recorded. Check the values and retry.");\n      }\n    }).catch(function () {\n      announce("Network error while recording the finding.");\n    });\n  }\n\n  if (form) {\n    form.addEventListener("submit", submitFinding);\n  }\n\n  var toggles = document.querySelectorAll(".severity-toggle");\n  toggles.forEach(function (toggle) {\n    toggle.addEventListener("click", function () {\n      var row = toggle.closest("tr");\n      var wasSelected = row.classList.contains("row-selected");\n      document.querySelectorAll(".row-selected").forEach(function (selected) {\n        selected.classList.remove("row-selected");\n      });\n      if (!wasSelected) {\n        row.classList.add("row-selected");\n        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");\n      }\n    });\n  });\n\n  var printButton = document.getElementById("print-review");\n  if (printButton) {\n    printButton.addEventListener("click", function () {\n      window.print();\n    });\n  }\n\n  var districtInput = document.querySelector(\'input[name="district"]\');\n  if (districtInput && districtInput.value) {\n    document.querySelectorAll(".sidebar a").forEach(function (link) {\n      if (link.getAttribute("href") === "/?district=" + districtInput.value) {\n        link.classList.add("district-active");\n      }\n    });\n  }\n})();\n'
 
 ======================================================================
 FAIL: test_js_announces_queue_and_sync_completion (__main__.SyncStatusAndAdaptationContractTests.test_js_announces_queue_and_sync_completion)
@@ -781,7 +711,7 @@ FAIL: test_js_announces_queue_and_sync_completion (__main__.SyncStatusAndAdaptat
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 782, in test_js_announces_queue_and_sync_completion
     self.assertIn("sync-status", JS)
-AssertionError: 'sync-status' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+AssertionError: 'sync-status' not found in '// Bridge inspection portal interactions for the desktop review flow.\n(function () {\n  "use strict";\n\n  var form = document.getElementById("finding-form");\n  var status = document.getElementById("form-status");\n\n  function announce(message) {\n    if (status) {\n      status.textContent = message;\n    }\n  }\n\n  function submitFinding(event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    announce("Recording finding...");\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function (response) {\n      if (response.ok) {\n        announce("Finding recorded.");\n        window.location.reload();\n      } else {\n        announce("Finding could not be recorded. Check the values and retry.");\n      }\n    }).catch(function () {\n      announce("Network error while recording the finding.");\n    });\n  }\n\n  if (form) {\n    form.addEventListener("submit", submitFinding);\n  }\n\n  var toggles = document.querySelectorAll(".severity-toggle");\n  toggles.forEach(function (toggle) {\n    toggle.addEventListener("click", function () {\n      var row = toggle.closest("tr");\n      var wasSelected = row.classList.contains("row-selected");\n      document.querySelectorAll(".row-selected").forEach(function (selected) {\n        selected.classList.remove("row-selected");\n      });\n      if (!wasSelected) {\n        row.classList.add("row-selected");\n        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");\n      }\n    });\n  });\n\n  var printButton = document.getElementById("print-review");\n  if (printButton) {\n    printButton.addEventListener("click", function () {\n      window.print();\n    });\n  }\n\n  var districtInput = document.querySelector(\'input[name="district"]\');\n  if (districtInput && districtInput.value) {\n    document.querySelectorAll(".sidebar a").forEach(function (link) {\n      if (link.getAttribute("href") === "/?district=" + districtInput.value) {\n        link.classList.add("district-active");\n      }\n    });\n  }\n})();\n'
 
 ======================================================================
 FAIL: test_queue_flushes_in_fifo_order (__main__.SyncStatusAndAdaptationContractTests.test_queue_flushes_in_fifo_order)
@@ -789,7 +719,7 @@ FAIL: test_queue_flushes_in_fifo_order (__main__.SyncStatusAndAdaptationContract
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 792, in test_queue_flushes_in_fifo_order
     self.assertRegex(JS, r"queue\[0\]|\.reduce\(")
-AssertionError: Regex didn't match: 'queue\\[0\\]|\\.reduce\\(' not found in '// Initial desktop only script.\n// Deliberate defects: findings post immediately with no offline queue,\n// no idempotency key, and the sidebar has no drawer behaviour.\n(function () {\n  "use strict";\n  var form = document.getElementById("finding-form");\n  if (!form) {\n    return;\n  }\n  form.addEventListener("submit", function (event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function () {\n      window.location.reload();\n    });\n  });\n})();\n'
+AssertionError: Regex didn't match: 'queue\\[0\\]|\\.reduce\\(' not found in '// Bridge inspection portal interactions for the desktop review flow.\n(function () {\n  "use strict";\n\n  var form = document.getElementById("finding-form");\n  var status = document.getElementById("form-status");\n\n  function announce(message) {\n    if (status) {\n      status.textContent = message;\n    }\n  }\n\n  function submitFinding(event) {\n    event.preventDefault();\n    var data = new FormData(form);\n    announce("Recording finding...");\n    fetch("/api/v1/findings/", {\n      method: "POST",\n      headers: { "Content-Type": "application/json" },\n      body: JSON.stringify({\n        bridge_id: Number(data.get("bridge_id")),\n        severity: data.get("severity"),\n        note: data.get("note")\n      })\n    }).then(function (response) {\n      if (response.ok) {\n        announce("Finding recorded.");\n        window.location.reload();\n      } else {\n        announce("Finding could not be recorded. Check the values and retry.");\n      }\n    }).catch(function () {\n      announce("Network error while recording the finding.");\n    });\n  }\n\n  if (form) {\n    form.addEventListener("submit", submitFinding);\n  }\n\n  var toggles = document.querySelectorAll(".severity-toggle");\n  toggles.forEach(function (toggle) {\n    toggle.addEventListener("click", function () {\n      var row = toggle.closest("tr");\n      var wasSelected = row.classList.contains("row-selected");\n      document.querySelectorAll(".row-selected").forEach(function (selected) {\n        selected.classList.remove("row-selected");\n      });\n      if (!wasSelected) {\n        row.classList.add("row-selected");\n        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");\n      }\n    });\n  });\n\n  var printButton = document.getElementById("print-review");\n  if (printButton) {\n    printButton.addEventListener("click", function () {\n      window.print();\n    });\n  }\n\n  var districtInput = document.querySelector(\'input[name="district"]\');\n  if (districtInput && districtInput.value) {\n    document.querySelectorAll(".sidebar a").forEach(function (link) {\n      if (link.getAttribute("href") === "/?district=" + districtInput.value) {\n        link.classList.add("district-active");\n      }\n    });\n  }\n})();\n'
 
 ======================================================================
 FAIL: test_reduced_motion_dark_scheme_and_print_styles_exist (__main__.SyncStatusAndAdaptationContractTests.test_reduced_motion_dark_scheme_and_print_styles_exist)
@@ -797,7 +727,7 @@ FAIL: test_reduced_motion_dark_scheme_and_print_styles_exist (__main__.SyncStatu
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 800, in test_reduced_motion_dark_scheme_and_print_styles_exist
     self.assertIn("prefers-reduced-motion", CSS)
-AssertionError: 'prefers-reduced-motion' not found in '/* Initial desktop only stylesheet.\n   Deliberate defects: fixed 1280px layout, 1100px table minimum,\n   28px controls, no breakpoints, no drawer behaviour. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n}\n'
+AssertionError: 'prefers-reduced-motion' not found in '/* Bridge inspection portal stylesheet, desktop review layout. */\nbody {\n  margin: 0;\n  font-family: Arial, Helvetica, sans-serif;\n  color: #1c2733;\n  background: #eef2f5;\n}\n\n.layout {\n  width: 1280px;\n  margin: 0 auto;\n  display: flex;\n}\n\n.sidebar {\n  width: 260px;\n  min-height: 100vh;\n  background: #17384f;\n  color: #ffffff;\n  padding: 20px;\n}\n\n.sidebar h1 {\n  font-size: 24px;\n  margin: 0 0 12px;\n}\n\n.sidebar h2 {\n  font-size: 16px;\n  margin: 24px 0 8px;\n}\n\n.sidebar ul {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n\n.sidebar li {\n  margin: 6px 0;\n}\n\n.sidebar a {\n  color: #cfe3f2;\n  text-decoration: none;\n}\n\n.sidebar a:hover {\n  color: #ffffff;\n  text-decoration: underline;\n}\n\n.sidebar-summary {\n  color: #cfe3f2;\n  font-size: 13px;\n  line-height: 1.5;\n}\n\n.sidebar-note {\n  color: #9db8cc;\n  font-size: 12px;\n  margin-top: 24px;\n}\n\n.content {\n  flex: 1;\n  padding: 24px;\n}\n\n.content h2 {\n  margin-top: 0;\n}\n\n.summary-strip {\n  display: flex;\n  gap: 12px;\n  margin: 16px 0;\n}\n\n.summary-card {\n  background: #ffffff;\n  border: 1px solid #c9d4dd;\n  padding: 12px 16px;\n  width: 200px;\n}\n\n.summary-value {\n  display: block;\n  font-size: 26px;\n  font-weight: bold;\n  color: #17384f;\n}\n\n.summary-label {\n  display: block;\n  font-size: 12px;\n  color: #52616d;\n  margin-top: 4px;\n}\n\n.defect-table {\n  width: 1100px;\n  border-collapse: collapse;\n  background: #ffffff;\n}\n\n.defect-table th,\n.defect-table td {\n  border: 1px solid #c9d4dd;\n  padding: 8px 10px;\n  text-align: left;\n  white-space: nowrap;\n}\n\n.defect-table thead th {\n  background: #dce6ee;\n}\n\n.defect-table tbody tr:hover {\n  background: #f2f7fb;\n}\n\n.defect-table tr.row-selected {\n  background: #fff3d6;\n}\n\n.btn {\n  height: 28px;\n  padding: 2px 10px;\n  font-size: 13px;\n  cursor: pointer;\n  background: #ffffff;\n  border: 1px solid #8aa3b5;\n  color: #17384f;\n}\n\n.btn:hover {\n  background: #e8f0f6;\n}\n\n.submit-btn {\n  background: #17384f;\n  color: #ffffff;\n}\n\n.filter-bar,\n.finding-form {\n  margin: 16px 0;\n  display: flex;\n  gap: 12px;\n  align-items: end;\n}\n\n.filter-bar label,\n.finding-form label {\n  font-size: 13px;\n  color: #33424f;\n}\n\ninput,\nselect {\n  height: 28px;\n  padding: 2px 6px;\n  border: 1px solid #8aa3b5;\n  background: #ffffff;\n}\n\n.panel-row {\n  display: flex;\n  gap: 12px;\n  margin: 20px 0;\n}\n\n.panel {\n  background: #ffffff;\n  border: 1px solid #c9d4dd;\n  padding: 14px 18px;\n  width: 520px;\n}\n\n.panel h3 {\n  margin-top: 0;\n  color: #17384f;\n}\n\n.queue-list,\n.district-list {\n  margin: 0;\n  padding-left: 20px;\n  line-height: 1.7;\n  font-size: 14px;\n}\n\n.form-status {\n  font-size: 13px;\n  color: #52616d;\n  min-height: 18px;\n}\n'
 
 ======================================================================
 FAIL: test_sync_status_live_region_is_rendered (__main__.SyncStatusAndAdaptationContractTests.test_sync_status_live_region_is_rendered)
@@ -805,7 +735,7 @@ FAIL: test_sync_status_live_region_is_rendered (__main__.SyncStatusAndAdaptation
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 776, in test_sync_status_live_region_is_rendered
     self.assertIn('id="sync-status"', TEMPLATE)
-AssertionError: 'id="sync-status"' not found in '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Bridge inspection audit portal</title>\n  {% load static %}\n  <link rel="stylesheet" href="{% static \'css/audit.css\' %}">\n</head>\n<body>\n  <div class="layout">\n    <nav class="sidebar" id="sidebar">\n      <h1>Bridge audit</h1>\n      <ul>\n        <li><a href="/">All bridges</a></li>\n        <li><a href="/?district=Northbank">Northbank</a></li>\n        <li><a href="/?district=Eastvale">Eastvale</a></li>\n        <li><a href="/?district=Southmere">Southmere</a></li>\n        <li><a href="/?district=Westford">Westford</a></li>\n      </ul>\n    </nav>\n    <main class="content">\n      <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>\n      <form class="filter-bar" method="get" action="/">\n        <label>District <input type="text" name="district" value="{{ district }}"></label>\n        <label>Search <input type="search" name="q" value="{{ q }}"></label>\n        <button type="submit" class="btn">Filter</button>\n      </form>\n      <table class="defect-table">\n        <thead>\n          <tr>\n            <th>Bridge</th><th>District</th><th>River</th>\n            <th>Condition</th><th>Open findings</th><th>Review</th>\n          </tr>\n        </thead>\n        <tbody>\n          {% for bridge in bridges %}\n          <tr>\n            <td><a href="/bridges/{{ bridge.id }}/">{{ bridge.name }}</a></td>\n            <td>{{ bridge.district }}</td>\n            <td>{{ bridge.river }}</td>\n            <td>{{ bridge.condition_score }}</td>\n            <td>{{ bridge.open_findings }}</td>\n            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>\n          </tr>\n          {% endfor %}\n        </tbody>\n      </table>\n      <form id="finding-form" class="finding-form">\n        <label>Bridge id <input type="number" name="bridge_id" required></label>\n        <label>Severity\n          <select name="severity">\n            <option value="low">Low</option>\n            <option value="medium">Medium</option>\n            <option value="high">High</option>\n            <option value="critical">Critical</option>\n          </select>\n        </label>\n        <label>Note <input type="text" name="note" required></label>\n        <button type="submit" class="btn submit-btn">Record finding</button>\n      </form>\n    </main>\n  </div>\n  <script src="{% static \'js/audit.js\' %}"></script>\n</body>\n</html>\n'
+AssertionError: 'id="sync-status"' not found in '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Bridge inspection audit portal</title>\n  {% load static %}\n  <link rel="stylesheet" href="{% static \'css/audit.css\' %}">\n</head>\n<body>\n  <div class="layout">\n    <nav class="sidebar" id="sidebar">\n      <h1>Bridge audit</h1>\n      <p class="sidebar-summary">{{ programme_bridge_count }} bridges,\n        {{ programme_open_findings }} open findings,\n        {{ programme_urgent_findings }} urgent.</p>\n      <ul>\n        <li><a href="/">All bridges</a></li>\n        {% for district_row in nav_districts %}\n        <li><a href="/?district={{ district_row.name }}">{{ district_row.name }}\n          ({{ district_row.code }}, {{ district_row.bridges }})</a></li>\n        {% endfor %}\n      </ul>\n      <h2>Reports</h2>\n      <ul>\n        <li><a href="/api/v1/reports/overview/">Programme overview</a></li>\n        <li><a href="/api/v1/reports/districts/">District report</a></li>\n        <li><a href="/api/v1/reports/risk-queue/">Risk queue</a></li>\n        <li><a href="/api/v1/reports/schedule/">Inspection schedule</a></li>\n        <li><a href="/api/v1/reports/quality/">Data quality</a></li>\n        <li><a href="/api/v1/digest/">Morning digest</a></li>\n        <li><a href="/api/v1/export/">Export register</a></li>\n      </ul>\n      <p class="sidebar-note">Review density {{ review_preferences.density }},\n        theme {{ review_preferences.theme }}.</p>\n    </nav>\n    <main class="content">\n      <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>\n      <section class="summary-strip">\n        <div class="summary-card">\n          <span class="summary-value">{{ overview.bridges }}</span>\n          <span class="summary-label">Bridges in register</span>\n        </div>\n        <div class="summary-card">\n          <span class="summary-value">{{ overview.open_findings }}</span>\n          <span class="summary-label">Open findings</span>\n        </div>\n        <div class="summary-card">\n          <span class="summary-value">{{ overview.condition.mean }}</span>\n          <span class="summary-label">Mean condition</span>\n        </div>\n        <div class="summary-card">\n          <span class="summary-value">{{ overview.bands.critical }}</span>\n          <span class="summary-label">Critical band bridges</span>\n        </div>\n      </section>\n      <form class="filter-bar" method="get" action="/">\n        <label>District <input type="text" name="district" value="{{ district }}"></label>\n        <label>Search <input type="search" name="q" value="{{ q }}"></label>\n        <button type="submit" class="btn">Filter</button>\n        <button type="button" class="btn print-btn" id="print-review">Print review</button>\n      </form>\n      <table class="defect-table">\n        <thead>\n          <tr>\n            <th>Bridge</th><th>District</th><th>River</th>\n            <th>Condition</th><th>Open findings</th><th>Review</th>\n          </tr>\n        </thead>\n        <tbody>\n          {% for bridge in bridges %}\n          <tr>\n            <td><a href="/bridges/{{ bridge.id }}/">{{ bridge.name }}</a></td>\n            <td>{{ bridge.district }}</td>\n            <td>{{ bridge.river }}</td>\n            <td>{{ bridge.condition_score }}</td>\n            <td>{{ bridge.open_findings }}</td>\n            <td><button type="button" class="btn severity-toggle" data-bridge="{{ bridge.id }}">Review</button></td>\n          </tr>\n          {% endfor %}\n        </tbody>\n      </table>\n      <section class="panel-row">\n        <div class="panel">\n          <h3>Urgent queue</h3>\n          <ol class="queue-list">\n            {% for row in urgent_queue %}\n            <li>{{ row.name }} ({{ row.district }}) risk {{ row.queue_score }},\n              {{ row.intervention_window }}</li>\n            {% endfor %}\n          </ol>\n        </div>\n        <div class="panel">\n          <h3>District backlog</h3>\n          <ul class="district-list">\n            {% for row in district_rows %}\n            <li>{{ row.district }}: {{ row.bridges }} bridges,\n              mean condition {{ row.mean_condition }},\n              {{ row.open_findings }} open findings</li>\n            {% endfor %}\n          </ul>\n        </div>\n      </section>\n      <form id="finding-form" class="finding-form">\n        <label>Bridge id <input type="number" name="bridge_id" required></label>\n        <label>Severity\n          <select name="severity">\n            <option value="low">Low</option>\n            <option value="medium">Medium</option>\n            <option value="high">High</option>\n            <option value="critical">Critical</option>\n          </select>\n        </label>\n        <label>Note <input type="text" name="note" required></label>\n        <button type="submit" class="btn submit-btn">Record finding</button>\n      </form>\n      <p class="form-status" id="form-status"></p>\n    </main>\n  </div>\n  <script src="{% static \'js/audit.js\' %}"></script>\n</body>\n</html>\n'
 
 ======================================================================
 FAIL: test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors)
@@ -835,7 +765,7 @@ Traceback (most recent call last):
     self.assert_rejected_422(response)
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 183, in assert_rejected_422
     self.assertEqual(response.status_code, 422, response.content[:200])
-AssertionError: 201 != 422 : b'{"id": 125, "duplicate": false}'
+AssertionError: 201 != 422 : b'{"id": 122, "duplicate": false}'
 
 ======================================================================
 FAIL: test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422)
@@ -858,10 +788,10 @@ Traceback (most recent call last):
 AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ----------------------------------------------------------------------
-Ran 68 tests in 0.283s
+Ran 82 tests in 0.390s
 
-FAILED (failures=62, errors=7)
+FAILED (failures=66, errors=4)
 boundary rejection cases=15
-bridges list p95_ms=0.78 median_ms=0.64
+bridges list p95_ms=1.69 median_ms=0.70
 bridges list queries plain=1 filtered=1
 exit_code: 1

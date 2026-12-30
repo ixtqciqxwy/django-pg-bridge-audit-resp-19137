@@ -1,11 +1,24 @@
+diff --git a/workspace/bridges/context.py b/workspace/bridges/context.py
+index 625ebac..b1a5513 100644
+--- a/workspace/bridges/context.py
++++ b/workspace/bridges/context.py
+@@ -7,9 +7,9 @@ same three queries and preference decoding.
+ """
+ 
+ from .domain import DISTRICTS, district_code
+-from .models import Bridge
+ from .preferences import preferences_from_request
+ from .queries import severity_totals
++from .models import Bridge
+ 
+ 
+ def portal_context(request):
 diff --git a/workspace/bridges/static/css/audit.css b/workspace/bridges/static/css/audit.css
-index 0f444c9..60ea925 100644
+index 86eb2c0..f97ecec 100644
 --- a/workspace/bridges/static/css/audit.css
 +++ b/workspace/bridges/static/css/audit.css
-@@ -1,6 +1,9 @@
--/* Initial desktop only stylesheet.
--   Deliberate defects: fixed 1280px layout, 1100px table minimum,
--   28px controls, no breakpoints, no drawer behaviour. */
+@@ -1,4 +1,9 @@
+-/* Bridge inspection portal stylesheet, desktop review layout. */
 +/* Reference adaptation: fluid layout, media query breakpoints,
 +   table to card reflow, 44px touch targets, off canvas ARIA drawer. */
 +* {
@@ -15,7 +28,7 @@ index 0f444c9..60ea925 100644
  body {
    margin: 0;
    font-family: Arial, Helvetica, sans-serif;
-@@ -9,13 +12,16 @@ body {
+@@ -7,99 +12,51 @@ body {
  }
  
  .layout {
@@ -33,10 +46,49 @@ index 0f444c9..60ea925 100644
    min-height: 100vh;
    background: #17384f;
    color: #ffffff;
-@@ -25,15 +31,32 @@ body {
+   padding: 20px;
+ }
+ 
+-.sidebar h1 {
+-  font-size: 24px;
+-  margin: 0 0 12px;
+-}
+-
+-.sidebar h2 {
+-  font-size: 16px;
+-  margin: 24px 0 8px;
+-}
+-
+-.sidebar ul {
+-  list-style: none;
+-  margin: 0;
+-  padding: 0;
+-}
+-
+-.sidebar li {
+-  margin: 6px 0;
+-}
+-
  .sidebar a {
    color: #cfe3f2;
    text-decoration: none;
+-}
+-
+-.sidebar a:hover {
+-  color: #ffffff;
+-  text-decoration: underline;
+-}
+-
+-.sidebar-summary {
+-  color: #cfe3f2;
+-  font-size: 13px;
+-  line-height: 1.5;
+-}
+-
+-.sidebar-note {
+-  color: #9db8cc;
+-  font-size: 12px;
+-  margin-top: 24px;
 +  display: flex;
 +  align-items: center;
 +  min-height: 44px;
@@ -52,6 +104,35 @@ index 0f444c9..60ea925 100644
    padding: 24px;
  }
  
+-.content h2 {
+-  margin-top: 0;
+-}
+-
+-.summary-strip {
+-  display: flex;
+-  gap: 12px;
+-  margin: 16px 0;
+-}
+-
+-.summary-card {
+-  background: #ffffff;
+-  border: 1px solid #c9d4dd;
+-  padding: 12px 16px;
+-  width: 200px;
+-}
+-
+-.summary-value {
+-  display: block;
+-  font-size: 26px;
+-  font-weight: bold;
+-  color: #17384f;
+-}
+-
+-.summary-label {
+-  display: block;
+-  font-size: 12px;
+-  color: #52616d;
+-  margin-top: 4px;
 +.drawer-toggle {
 +  display: none;
 +  min-height: 44px;
@@ -59,8 +140,8 @@ index 0f444c9..60ea925 100644
 +  padding: 10px 16px;
 +  font-size: 15px;
 +  cursor: pointer;
-+}
-+
+ }
+ 
  .defect-table {
 -  width: 1100px;
 +  width: 100%;
@@ -68,7 +149,7 @@ index 0f444c9..60ea925 100644
    border-collapse: collapse;
    background: #ffffff;
  }
-@@ -41,15 +64,16 @@ body {
+@@ -107,92 +64,175 @@ body {
  .defect-table th,
  .defect-table td {
    border: 1px solid #c9d4dd;
@@ -76,6 +157,18 @@ index 0f444c9..60ea925 100644
 +  padding: 10px;
    text-align: left;
 -  white-space: nowrap;
+-}
+-
+-.defect-table thead th {
+-  background: #dce6ee;
+-}
+-
+-.defect-table tbody tr:hover {
+-  background: #f2f7fb;
+-}
+-
+-.defect-table tr.row-selected {
+-  background: #fff3d6;
 +  overflow-wrap: anywhere;
  }
  
@@ -88,9 +181,21 @@ index 0f444c9..60ea925 100644
 +  padding: 10px 16px;
 +  font-size: 15px;
    cursor: pointer;
+-  background: #ffffff;
+-  border: 1px solid #8aa3b5;
+-  color: #17384f;
+-}
+-
+-.btn:hover {
+-  background: #e8f0f6;
+-}
+-
+-.submit-btn {
+-  background: #17384f;
+-  color: #ffffff;
  }
  
-@@ -57,12 +81,140 @@ body {
+ .filter-bar,
  .finding-form {
    margin: 16px 0;
    display: flex;
@@ -99,10 +204,43 @@ index 0f444c9..60ea925 100644
    align-items: end;
  }
  
+-.filter-bar label,
+-.finding-form label {
+-  font-size: 13px;
+-  color: #33424f;
+-}
+-
  input,
  select {
 -  height: 28px;
 -  padding: 2px 6px;
+-  border: 1px solid #8aa3b5;
+-  background: #ffffff;
+-}
+-
+-.panel-row {
+-  display: flex;
+-  gap: 12px;
+-  margin: 20px 0;
+-}
+-
+-.panel {
+-  background: #ffffff;
+-  border: 1px solid #c9d4dd;
+-  padding: 14px 18px;
+-  width: 520px;
+-}
+-
+-.panel h3 {
+-  margin-top: 0;
+-  color: #17384f;
+-}
+-
+-.queue-list,
+-.district-list {
+-  margin: 0;
+-  padding-left: 20px;
+-  line-height: 1.7;
 +  min-height: 44px;
 +  min-width: 44px;
 +  max-width: 100%;
@@ -190,9 +328,13 @@ index 0f444c9..60ea925 100644
 +#sync-status {
 +  min-height: 24px;
 +  margin: 8px 0;
-+  font-size: 14px;
-+}
-+
+   font-size: 14px;
+ }
+ 
+-.form-status {
+-  font-size: 13px;
+-  color: #52616d;
+-  min-height: 18px;
 +@media (prefers-reduced-motion: reduce) {
 +  * {
 +    transition: none !important;
@@ -232,15 +374,31 @@ index 0f444c9..60ea925 100644
 +  .defect-table {
 +    width: 100%;
 +  }
++}
++
++.summary-strip { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
++.summary-card { background: #fbfdff; border: 1px solid #b9cbd8; border-radius: 6px; padding: 14px 18px; flex: 1 1 170px; max-width: 100%; }
++.summary-value { display: block; font-size: 26px; font-weight: bold; color: #17384f; }
++.summary-label { display: block; font-size: 12px; color: #52616d; margin-top: 4px; }
++.panel-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
++.panel { background: #fbfdff; border: 1px solid #b9cbd8; border-radius: 6px; padding: 16px 20px; flex: 1 1 320px; max-width: 100%; }
++.panel h3 { margin-top: 0; color: #17384f; }
++.queue-list, .district-list { margin: 0; padding-left: 20px; line-height: 1.7; font-size: 14px; }
++.sidebar-summary { color: #cfe3f2; font-size: 13px; line-height: 1.5; }
++.sidebar-note { color: #9db8cc; font-size: 12px; margin-top: 24px; }
++.sidebar ul { list-style: none; margin: 0; padding: 0; }
++.form-status { font-size: 13px; color: #52616d; }
++.defect-table tr.row-selected { background: #fff3d6; }
++@media (max-width: 768px) {
++  .summary-strip, .panel-row { flex-direction: column; }
++  .summary-card, .panel { width: 100%; }
  }
 diff --git a/workspace/bridges/static/js/audit.js b/workspace/bridges/static/js/audit.js
-index 966ffb4..76d4364 100644
+index 3041b8a..1608e0d 100644
 --- a/workspace/bridges/static/js/audit.js
 +++ b/workspace/bridges/static/js/audit.js
-@@ -1,25 +1,129 @@
--// Initial desktop only script.
--// Deliberate defects: findings post immediately with no offline queue,
--// no idempotency key, and the sidebar has no drawer behaviour.
+@@ -1,46 +1,137 @@
+-// Bridge inspection portal interactions for the desktop review flow.
 +// Reference adaptation script.
 +// Drawer wiring with aria-expanded and Escape, plus a localStorage offline
 +// queue that stamps every finding with a client generated idempotency key
@@ -248,10 +406,9 @@ index 966ffb4..76d4364 100644
 +// repeated flush after a lost response still stores one row.
  (function () {
    "use strict";
+ 
 -  var form = document.getElementById("finding-form");
--  if (!form) {
--    return;
-+
+-  var status = document.getElementById("form-status");
 +  var toggle = document.querySelector(".drawer-toggle");
 +  var sidebar = document.getElementById("sidebar");
 +  function setDrawer(open) {
@@ -283,19 +440,27 @@ index 966ffb4..76d4364 100644
 +      }
 +    });
 +  }
-+
+ 
+-  function announce(message) {
+-    if (status) {
+-      status.textContent = message;
 +  var statusEl = document.getElementById("sync-status");
 +  function setStatus(text) {
 +    if (statusEl) {
 +      statusEl.textContent = text;
-+    }
-+  }
+     }
+   }
 +  var retryDelay = 1000;
 +  function scheduleRetry() {
 +    window.setTimeout(flushQueue, retryDelay);
 +    retryDelay = Math.min(retryDelay * 2, 30000);
 +  }
-+
+ 
+-  function submitFinding(event) {
+-    event.preventDefault();
+-    var data = new FormData(form);
+-    announce("Recording finding...");
+-    fetch("/api/v1/findings/", {
 +  var QUEUE_KEY = "bridgeFindingQueue";
 +  function readQueue() {
 +    try {
@@ -303,11 +468,7 @@ index 966ffb4..76d4364 100644
 +    } catch (err) {
 +      return [];
 +    }
-   }
--  form.addEventListener("submit", function (event) {
--    event.preventDefault();
--    var data = new FormData(form);
--    fetch("/api/v1/findings/", {
++  }
 +  function writeQueue(queue) {
 +    window.localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
 +  }
@@ -325,13 +486,23 @@ index 966ffb4..76d4364 100644
 -        bridge_id: Number(data.get("bridge_id")),
 -        severity: data.get("severity"),
 -        note: data.get("note")
+-      })
+-    }).then(function (response) {
+-      if (response.ok) {
+-        announce("Finding recorded.");
+-        window.location.reload();
+-      } else {
+-        announce("Finding could not be recorded. Check the values and retry.");
+-      }
+-    }).catch(function () {
+-      announce("Network error while recording the finding.");
 +      headers: {
 +        "Content-Type": "application/json",
 +        "X-Idempotency-Key": item.key
 +      },
 +      body: JSON.stringify(item.payload)
-+    });
-+  }
+     });
+   }
 +  function flushQueue() {
 +    var queue = readQueue();
 +    if (!queue.length || !window.navigator.onLine) {
@@ -350,14 +521,13 @@ index 966ffb4..76d4364 100644
 +        }
 +        scheduleRetry();
 +        return undefined;
-       })
--    }).then(function () {
--      window.location.reload();
++      })
 +      .catch(function () { scheduleRetry(); return undefined; });
 +  }
-+
+ 
 +  var form = document.getElementById("finding-form");
-+  if (form) {
+   if (form) {
+-    form.addEventListener("submit", submitFinding);
 +    form.addEventListener("submit", function (event) {
 +      event.preventDefault();
 +      var data = new FormData(form);
@@ -378,15 +548,50 @@ index 966ffb4..76d4364 100644
 +          window.location.reload();
 +        }
 +      });
-     });
--  });
-+  }
-+
++    });
+   }
+ 
+-  var toggles = document.querySelectorAll(".severity-toggle");
+-  toggles.forEach(function (toggle) {
 +  window.addEventListener("online", flushQueue);
 +  flushQueue();
++})();
++
++// Review table row selection and print shortcut for the desktop flow.
++(function () {
++  "use strict";
++  document.querySelectorAll(".severity-toggle").forEach(function (toggle) {
+     toggle.addEventListener("click", function () {
+       var row = toggle.closest("tr");
+       var wasSelected = row.classList.contains("row-selected");
+@@ -49,24 +140,11 @@
+       });
+       if (!wasSelected) {
+         row.classList.add("row-selected");
+-        announce("Bridge " + toggle.getAttribute("data-bridge") + " selected for review.");
+       }
+     });
+   });
+-
+   var printButton = document.getElementById("print-review");
+   if (printButton) {
+-    printButton.addEventListener("click", function () {
+-      window.print();
+-    });
+-  }
+-
+-  var districtInput = document.querySelector('input[name="district"]');
+-  if (districtInput && districtInput.value) {
+-    document.querySelectorAll(".sidebar a").forEach(function (link) {
+-      if (link.getAttribute("href") === "/?district=" + districtInput.value) {
+-        link.classList.add("district-active");
+-      }
+-    });
++    printButton.addEventListener("click", function () { window.print(); });
+   }
  })();
 diff --git a/workspace/bridges/templates/audit.html b/workspace/bridges/templates/audit.html
-index 2c01027..d45aab6 100644
+index 13e336e..1e16aa2 100644
 --- a/workspace/bridges/templates/audit.html
 +++ b/workspace/bridges/templates/audit.html
 @@ -9,7 +9,7 @@
@@ -396,14 +601,17 @@ index 2c01027..d45aab6 100644
 -    <nav class="sidebar" id="sidebar">
 +    <nav class="sidebar" id="sidebar" aria-label="District navigation">
        <h1>Bridge audit</h1>
-       <ul>
-         <li><a href="/">All bridges</a></li>
-@@ -20,10 +20,19 @@
-       </ul>
+       <p class="sidebar-summary">{{ programme_bridge_count }} bridges,
+         {{ programme_open_findings }} open findings,
+@@ -35,6 +35,7 @@
+         theme {{ review_preferences.theme }}.</p>
      </nav>
      <main class="content">
 +      <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="sidebar">Menu</button>
        <h2>Inspection review{% if district %} for {{ district }}{% endif %}</h2>
+       <section class="summary-strip">
+         <div class="summary-card">
+@@ -57,6 +58,14 @@
        <form class="filter-bar" method="get" action="/">
          <label>District <input type="text" name="district" value="{{ district }}"></label>
          <label>Search <input type="search" name="q" value="{{ q }}"></label>
@@ -416,57 +624,53 @@ index 2c01027..d45aab6 100644
 +          </select>
 +        </label>
          <button type="submit" class="btn">Filter</button>
+         <button type="button" class="btn print-btn" id="print-review">Print review</button>
        </form>
-       <table class="defect-table">
-@@ -46,6 +55,7 @@
-           {% endfor %}
-         </tbody>
-       </table>
+@@ -101,6 +110,7 @@
+           </ul>
+         </div>
+       </section>
 +      <p id="sync-status" role="status" aria-live="polite"></p>
        <form id="finding-form" class="finding-form">
          <label>Bridge id <input type="number" name="bridge_id" required></label>
          <label>Severity
 diff --git a/workspace/bridges/views.py b/workspace/bridges/views.py
-index b7ba264..4f0cee5 100644
+index 991cc75..f05fc6e 100644
 --- a/workspace/bridges/views.py
 +++ b/workspace/bridges/views.py
-@@ -1,46 +1,62 @@
--"""HTTP views for the bridge audit portal (initial desktop only version).
-+"""HTTP views for the bridge audit portal (reference adaptation).
- 
--Known defects the adaptation must repair, all deliberate:
--the severity filter is ignored, finding creation never records the
--X-Idempotency-Key header so offline retries duplicate rows, and invalid
--payloads return a bare 400 instead of 422 with field errors.
-+Repairs against the initial workspace: district and severity filters both
-+apply and compose, finding creation honours X-Idempotency-Key through the
-+unique database column so retries replay the original row, and invalid
-+payloads return 422 with per field errors while storing nothing.
+@@ -7,8 +7,10 @@ search, digest, export and activity questions from the same register.
  """
+ 
  import json
 +import time
  
 -from django.db.models import Count
 +from django.db import IntegrityError, OperationalError, transaction
 +from django.db.models import Count, Q
- from django.http import JsonResponse
+ from django.http import HttpResponse, JsonResponse
  from django.shortcuts import render
  from django.views.decorators.csrf import csrf_exempt
- from django.views.decorators.http import require_GET, require_POST
- 
- from .analytics import condition_band, risk_score
--from .models import Bridge, Finding
-+from .models import Bridge, Finding, SpanChecklist
- 
- SEVERITIES = {"low", "medium", "high", "critical"}
+@@ -41,7 +43,7 @@ from .risk import queue_summary, risk_queue
+ from .scheduling import schedule_rows
+ from .search import search_bridges
+ from .serializers import bridge_detail_payload, bridge_summary_payload
+-from .services import record_finding, set_checklist_status
++from .services import set_checklist_status
+ from .validation import (
+     ParameterError,
+     clean_text,
+@@ -59,23 +61,40 @@ def _parameter_error(error):
+     return JsonResponse({"errors": error.errors}, status=422)
  
  
 -@require_GET
 -def audit_page(request):
 -    bridges = Bridge.objects.annotate(open_findings=Count("findings")).order_by("id")
 -    district = request.GET.get("district", "")
-+def _filtered_bridges(request):
-+    bridges = Bridge.objects.annotate(open_findings=Count("findings", distinct=True))
++def _review_queryset(request):
++    bridges = Bridge.objects.annotate(
++        open_findings=Count("findings", distinct=True)
++    )
 +    district = request.GET.get("district", "").strip()
 +    severity = request.GET.get("severity", "").strip()
      if district:
@@ -476,7 +680,8 @@ index b7ba264..4f0cee5 100644
 +    query = request.GET.get("q", "").strip()
 +    if query:
 +        bridges = bridges.filter(
-+            Q(name__icontains=query) | Q(river__icontains=query)
++            Q(name__icontains=query)
++            | Q(river__icontains=query)
 +            | Q(district__icontains=query)
 +        ).distinct()
 +    return bridges.order_by("id")
@@ -485,21 +690,25 @@ index b7ba264..4f0cee5 100644
 +@require_GET
 +def audit_page(request):
      findings = Finding.objects.select_related("bridge").order_by("id")[:72]
+-    overview = programme_overview()
      return render(
          request,
          "audit.html",
--        {"bridges": bridges, "findings": findings, "district": district,
--         "q": request.GET.get("q", "")},
-+        {
-+            "bridges": _filtered_bridges(request),
-+            "findings": findings,
+         {
+-            "bridges": bridges,
++            "bridges": _review_queryset(request),
+             "findings": findings,
+-            "district": district,
 +            "district": request.GET.get("district", ""),
-+            "severity": request.GET.get("severity", ""),
++            "severity": request.GET.get("severity", "").strip(),
 +            "severities": sorted(SEVERITIES),
-+            "q": request.GET.get("q", ""),
-+        },
-     )
- 
+             "q": request.GET.get("q", ""),
+-            "overview": overview,
++            "overview": programme_overview(),
+             "urgent_queue": risk_queue(limit=5),
+             "district_rows": district_report(),
+         },
+@@ -84,10 +103,6 @@ def audit_page(request):
  
  @require_GET
  def api_bridges(request):
@@ -507,11 +716,10 @@ index b7ba264..4f0cee5 100644
 -    district = request.GET.get("district", "")
 -    if district:
 -        bridges = bridges.filter(district=district)
--    # Defect: severity and q query parameters are silently ignored here.
      results = [
          {
              "id": bridge.id,
-@@ -48,9 +64,10 @@ def api_bridges(request):
+@@ -95,9 +110,10 @@ def api_bridges(request):
              "district": bridge.district,
              "river": bridge.river,
              "condition_score": bridge.condition_score,
@@ -519,68 +727,79 @@ index b7ba264..4f0cee5 100644
              "open_findings": bridge.open_findings,
          }
 -        for bridge in bridges
-+        for bridge in _filtered_bridges(request)
++        for bridge in _review_queryset(request)
      ]
      return JsonResponse({"count": len(results), "results": results})
  
-@@ -58,20 +75,78 @@ def api_bridges(request):
+@@ -105,26 +121,88 @@ def api_bridges(request):
  @csrf_exempt
  @require_POST
  def api_findings(request):
 +    key = (request.headers.get("X-Idempotency-Key") or "").strip()
 +    errors = {}
 +    if not key:
-+        errors["idempotency_key"] = "X-Idempotency-Key header is required"
++        errors["idempotency_key"] = "missing X-Idempotency-Key header"
 +    elif len(key) > 80:
-+        errors["idempotency_key"] = "X-Idempotency-Key must be at most 80 characters"
-+
++        errors["idempotency_key"] = "X-Idempotency-Key exceeds the 80 character limit"
      try:
          payload = json.loads(request.body.decode("utf-8") or "{}")
 +        if not isinstance(payload, dict):
 +            raise ValueError("payload must be an object")
      except (ValueError, UnicodeDecodeError):
 -        return JsonResponse({"error": "invalid json"}, status=400)
-+        return JsonResponse({"errors": {"body": "request body must be a JSON object"}}, status=422)
- 
-     bridge_id = payload.get("bridge_id")
-     severity = payload.get("severity")
--    note = (payload.get("note") or "").strip()
--    if severity not in SEVERITIES or not note or not Bridge.objects.filter(id=bridge_id).exists():
+-    if not isinstance(payload, dict):
 -        return JsonResponse({"error": "invalid finding"}, status=400)
 -
--    # Defect: X-Idempotency-Key is never read, so every retry inserts a row.
--    finding = Finding.objects.create(bridge_id=bridge_id, severity=severity, note=note)
++        return JsonResponse(
++            {"errors": {"body": "body must decode to a JSON object"}}, status=422
++        )
+     bridge_id = payload.get("bridge_id")
+     severity = payload.get("severity")
+     raw_note = payload.get("note")
+     note = raw_note.strip() if isinstance(raw_note, str) else ""
+-    bridge = None
+-    if isinstance(bridge_id, int) and not isinstance(bridge_id, bool):
+-        bridge = Bridge.objects.filter(id=bridge_id).first()
+-    if severity not in SEVERITIES or not note or bridge is None:
+-        return JsonResponse({"error": "invalid finding"}, status=400)
+-
+-    finding = record_finding(bridge, severity, note)
 -    return JsonResponse({"id": finding.id, "duplicate": False}, status=201)
-+    note = (payload.get("note") or "").strip() if isinstance(payload.get("note"), str) else ""
+-
 +    bridge_ok = (
 +        not isinstance(bridge_id, bool)
 +        and isinstance(bridge_id, int)
 +        and Bridge.objects.filter(id=bridge_id).exists()
 +    )
 +    if not bridge_ok:
-+        errors["bridge_id"] = "bridge_id must reference an existing bridge"
++        errors["bridge_id"] = "bridge_id does not name a registered bridge"
 +    if severity not in SEVERITIES:
-+        errors["severity"] = "severity must be one of low, medium, high, critical"
++        errors["severity"] = "severity is not in the programme catalogue"
 +    if not note:
-+        errors["note"] = "note must not be empty"
++        errors["note"] = "note is blank after trimming"
 +    checklist_id = payload.get("checklist_id")
 +    if checklist_id is not None and (
 +        isinstance(checklist_id, bool)
 +        or not isinstance(checklist_id, int)
-+        or not SpanChecklist.objects.filter(id=checklist_id, bridge_id=bridge_id).exists()
++        or not SpanChecklist.objects.filter(
++            id=checklist_id, bridge_id=bridge_id
++        ).exists()
 +    ):
-+        errors["checklist_id"] = "checklist_id must belong to the named bridge"
++        errors["checklist_id"] = "checklist_id is not part of the named bridge"
 +    if errors:
 +        return JsonResponse({"errors": errors}, status=422)
-+
 +    finding, created = None, False
 +    for attempt in range(8):
 +        try:
 +            with transaction.atomic():
 +                finding, created = Finding.objects.get_or_create(
 +                    idempotency_key=key,
-+                    defaults={"bridge_id": bridge_id, "checklist_id": checklist_id,
-+                              "severity": severity, "note": note},
++                    defaults={
++                        "bridge_id": bridge_id,
++                        "checklist_id": checklist_id,
++                        "severity": severity,
++                        "note": note,
++                    },
 +                )
 +            break
 +        except IntegrityError:
@@ -588,8 +807,6 @@ index b7ba264..4f0cee5 100644
 +            created = False
 +            break
 +        except OperationalError:
-+            # SQLite serialises writers with locks where Postgres would queue
-+            # on the unique index; brief backoff keeps concurrent retries safe.
 +            existing = Finding.objects.filter(idempotency_key=key).first()
 +            if existing is not None:
 +                finding, created = existing, False
@@ -597,6 +814,12 @@ index b7ba264..4f0cee5 100644
 +            time.sleep(0.05 * (attempt + 1))
 +    if finding is None:
 +        return JsonResponse({"errors": {"sync": "database busy, retry"}}, status=503)
++    if created:
++        record_event(
++            "finding_recorded",
++            f"{severity} finding recorded for bridge {bridge_id}",
++            bridge=Bridge.objects.filter(id=bridge_id).first(),
++        )
 +    return JsonResponse(
 +        {
 +            "id": finding.id,
@@ -608,5 +831,18 @@ index b7ba264..4f0cee5 100644
 +        status=201 if created else 200,
 +    )
  
- 
  def _bridge_detail_payload(bridge):
+     findings = list(bridge.findings.order_by("id"))
+diff --git a/workspace/config/settings.py b/workspace/config/settings.py
+index 74c39ca..400d8c4 100644
+--- a/workspace/config/settings.py
++++ b/workspace/config/settings.py
+@@ -78,7 +78,7 @@ else:
+     }
+ 
+ STATIC_URL = "static/"
+-STATIC_ROOT = Path(os.environ.get("STATIC_ROOT", BASE_DIR / "staticfiles"))
++STATIC_ROOT = BASE_DIR / "staticfiles"
+ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+ USE_TZ = True
+ TIME_ZONE = "UTC"

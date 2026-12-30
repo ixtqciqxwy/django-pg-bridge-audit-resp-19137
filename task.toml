@@ -7,10 +7,12 @@ workspace = "workspace/"
 solution = "solution/solve.sh"
 verifier = "verifier/run_verifier.sh"
 time_limit_hours = 72
+version = "3.0.0"
+verifier_tests = 82
 
 [stack]
 backend = "Django 5.1.4 with gunicorn 23.0.0 and whitenoise 6.8.2"
-database = "PostgreSQL 16 (postgres:16-alpine, pg8000 1.31.2 driver)"
+database = "PostgreSQL 16.4 (postgres:16.4-alpine, pg8000 1.31.2 driver, django-pg8000 0.0.5 backend)"
 frontend = "Server rendered templates with vanilla CSS and JavaScript"
 
 [viewports]

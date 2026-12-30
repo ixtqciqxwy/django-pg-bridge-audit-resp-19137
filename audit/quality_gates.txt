@@ -1,16 +1,16 @@
-quality gates 2026-12-28T17:56:32Z
-command: /tmp/venv19137/bin/python -m ruff check workspace verifier oracle/bridges/views.py alt/bridges/views.py
+quality gates 2026-12-30T19:29:05Z
+command: /tmp/bridge19137-venv/bin/python -m ruff check workspace verifier audit/compliance_scan.py oracle/bridges/views.py alt/bridges/views.py alt/bridges/services.py
 ruff 0.17.8
 All checks passed!
 ruff exit_code: 0
 command: git apply --check solution/reference.patch
 reference patch applies cleanly
-command: git apply --check solution/alt_impl/alt_impl.patch
+command: git apply --check solution/alt_impl.patch
 alternate patch applies cleanly
-command: /tmp/venv19137/bin/python verifier/seed_digest.py (twice)
+command: /tmp/bridge19137-venv/bin/python verifier/seed_digest.py (twice)
 seed: 619137
 bridges=16 checklists=96 findings=72
-seed_sha256: 13dc9a693ee63e348e295e302b9a1465725f86bcb510e75b4c0b4ef6d2859511
+seed_sha256: 0da8f2949b32b203ab6e3fa0b539467c5de70e2a6a865609d08db6e5743572d8
 seed: 619137
 bridges=16 checklists=96 findings=72
-seed_sha256: 13dc9a693ee63e348e295e302b9a1465725f86bcb510e75b4c0b4ef6d2859511
+seed_sha256: 0da8f2949b32b203ab6e3fa0b539467c5de70e2a6a865609d08db6e5743572d8

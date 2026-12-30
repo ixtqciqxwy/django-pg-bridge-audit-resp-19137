@@ -2,7 +2,5 @@ engine: django_pg8000
 vendor: postgresql_pg8000
 database name: bridge_audit
 idempotency_key unique: True null: True max_length: 80
-compose services: ['app', 'db']
-db image: postgres:16-alpine
-app depends_on condition: service_healthy
+compose parse skipped: PyYAML not installed
 postgres backend check: OK

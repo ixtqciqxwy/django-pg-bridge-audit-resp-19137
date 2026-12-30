@@ -9,6 +9,15 @@
 </head>
 <body>
   <div class="layout">
+    <nav class="sidebar" id="sidebar">
+      <h1>Bridge audit</h1>
+      <ul>
+        <li><a href="/">All bridges</a></li>
+        {% for district_row in nav_districts %}
+        <li><a href="/?district={{ district_row.name }}">{{ district_row.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
     <main class="content">
       <p><a class="btn" href="/">Back to bridge list</a></p>
       <h2>{{ bridge.name }}</h2>
@@ -48,5 +57,6 @@
       </table>
     </main>
   </div>
+  <script src="{% static 'js/audit.js' %}"></script>
 </body>
 </html>

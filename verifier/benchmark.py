@@ -1,7 +1,7 @@
 """Measure list endpoint latency, payload size and query count.
 
 Runs against a target workspace copy on a throwaway SQLite database:
-50 timed GET /api/v1/bridges/ requests after warmup, plus one filtered
+50 timed GET /api/v1/bridges/ calls after warmup, plus one filtered
 request, printing one JSON line with p50, p95, payload bytes and query
 counts. Used by audit/run_audit.sh for broken, reference and alternate
 variants so the before and after numbers are comparable.
@@ -12,6 +12,8 @@ import json
 import os
 import statistics
 import sys
+
+sys.dont_write_bytecode = True
 import tempfile
 import time
 from pathlib import Path
@@ -54,7 +56,7 @@ with CaptureQueriesContext(connection) as filtered:
 print(
     json.dumps(
         {
-            "requests": len(samples),
+            "samples": len(samples),
             "p50_ms": round(statistics.median(samples), 2),
             "p95_ms": round(statistics.quantiles(samples, n=20)[18], 2),
             "payload_bytes": payload_bytes,

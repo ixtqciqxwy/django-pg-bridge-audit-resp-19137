@@ -9,5 +9,5 @@ case "$TARGET" in
   /*) ;;
   *) TARGET="$ROOT/$TARGET" ;;
 esac
-patch -p2 -d "$TARGET" < "$ROOT/solution/alt_impl/alt_impl.patch"
+patch -p2 -d "$TARGET" < "$ROOT/solution/alt_impl.patch"
 echo "alternate adaptation applied to $TARGET"

@@ -1,7 +1,7 @@
 # Requirement traceability
 
 Each acceptance clause maps to the files that implement it and the checks
-that prove it. Test names refer to `verifier/test_bridge_audit.py` (68
+that prove it. Test names refer to `verifier/test_bridge_audit.py` (82
 tests, including a 15 case boundary rejection matrix). Browser rows refer
 to `verifier/playwright_geometry.py` with the executed log in
 `audit/playwright_geometry.txt`.
@@ -10,7 +10,7 @@ to `verifier/playwright_geometry.py` with the executed log in
 
 Files: `task.yaml`, `instruction.md`, `workspace/`, `solution/solve.sh`,
 `solution/reference.patch`, `solution/alt_impl/apply_alt_impl.sh`,
-`solution/alt_impl/alt_impl.patch`, `verifier/run_verifier.sh`.
+`solution/alt_impl.patch`, `verifier/run_verifier.sh`.
 Check: `audit/run_audit.sh` applies both patches to pristine workspace
 copies and runs the verifier on each; logs in `audit/oracle_result.txt`
 and `audit/alt_impl_result.txt`. The two implementations differ in
@@ -29,7 +29,7 @@ Checks: `test_seed_counts_are_deterministic` (16 bridges, 96 checklists,
 `verifier/check_postgres_backend.py` proving the django_pg8000 engine and
 unique idempotency column load under Postgres settings, logged in
 `audit/postgres_backend_check.txt`, and `verifier/postgres_live_check.py`
-running the full 68 test verifier for both implementations against a real
+running the full 82 test verifier for both implementations against a real
 PostgreSQL 16.2 server through the django_pg8000 backend, logged in
 `audit/postgres_live_check.txt`. Seed value 619137 is pinned in
 `task.yaml` and `seed_data.py`.
@@ -120,7 +120,7 @@ controls all exit 1, namely the overflow mask control, the responsive UI
 only control, the backend only control, a keyless server control that mints a fresh
 key per request so retries duplicate, and a full adaptation whose
 validation answers 400 instead of 422. Reference and alternate
-implementations exit 0 with all 68 tests passing. The verifier accepts
+implementations exit 0 with all 82 tests passing. The verifier accepts
 media queries or container queries and localStorage or IndexedDB, so the
 pass is behavioural, not patch shaped.
 
@@ -129,6 +129,12 @@ pass is behavioural, not patch shaped.
 Files: `LICENSE`, `LICENSE_AND_PROVENANCE.md`,
 `audit/spdx_inventory.json`, `audit/compliance_scan.txt`. The scan is
 executed by `audit/run_audit.sh`: dependency pins contain no copyleft
-licence strings, the SPDX inventory lists 10 dependencies with 0 copyleft
-entries, and the repository text contains no token patterns. Fixtures
+licence strings, the SPDX inventory lists 24 components covering every
+direct and transitive pin in `requirements.lock` and
+`requirements-verifier.txt` with 0 copyleft entries, and the repository
+text contains no token patterns. `audit/compliance_scan.py` also checks
+source size and orphan modules, duplicate files and lines, patch
+similarity and clean application, Dockerfile copy allowlist, Compose
+internal network and healthchecks, milestone checkpoints and banned
+documentation punctuation. Fixtures
 are synthetic from seed 619137 with zero real personal data.
