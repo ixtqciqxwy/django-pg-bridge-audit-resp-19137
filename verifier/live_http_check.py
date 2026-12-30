@@ -53,6 +53,11 @@ def main():
         str(health.get("counts")),
     )
     check("database vendor is postgresql", str(health.get("vendor", "")).startswith("postgresql"))
+    check(
+        "live redis cache round trip",
+        health.get("checks", {}).get("cache", {}).get("ok") is True,
+        str(health.get("checks", {}).get("cache")),
+    )
 
     status, listing = call("GET", "/api/v1/bridges/")
     check("bridge list", status == 200 and listing.get("count") == 16)

@@ -112,11 +112,13 @@ The application runs on Django 5.1.4 with gunicorn and whitenoise. The
 database is PostgreSQL 16 reached through the real pg8000 driver and the
 django_pg8000 backend, both pinned with every transitive dependency in
 `requirements.lock` and installed by the `Dockerfile`. The
-`docker-compose.yml` stack runs four services on an internal network: `db`
-(PostgreSQL 16.4), `api` (the Django application, health checked on
-`/healthz/`), `solve` (a shell with only the candidate workspace mounted)
-and `verify` (the behaviour suite plus live HTTP checks against `api`,
-sharing the real database). Run it with `docker compose up --build` and
+`docker-compose.yml` stack runs five services on an internal network: `db`
+(PostgreSQL 16.4), `cache` (Redis 7.2, probed with a real write and read
+back on every `/healthz/` call through the pinned redis driver), `api`
+(the Django application, health checked on `/healthz/`), `solve` (an
+isolated shell with only the candidate workspace mounted, no network)
+and `verify` (the behaviour suite plus live HTTP and live infrastructure
+checks against `api`, sharing the real database and cache). Run it with `docker compose up --build` and
 `docker compose run --rm verify`. Milestones in `milestones/DAG.json` map
 to the checkpoint scripts under `checkpoints/`.
 

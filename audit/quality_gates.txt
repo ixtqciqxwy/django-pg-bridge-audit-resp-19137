@@ -1,4 +1,4 @@
-quality gates 2026-12-30T19:29:05Z
+quality gates 2026-12-30T20:28:28Z
 command: /tmp/bridge19137-venv/bin/python -m ruff check workspace verifier audit/compliance_scan.py oracle/bridges/views.py alt/bridges/views.py alt/bridges/services.py
 ruff 0.17.8
 All checks passed!

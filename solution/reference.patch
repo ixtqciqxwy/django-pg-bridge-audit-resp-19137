@@ -1,18 +1,3 @@
-diff --git a/workspace/bridges/context.py b/workspace/bridges/context.py
-index 625ebac..b1a5513 100644
---- a/workspace/bridges/context.py
-+++ b/workspace/bridges/context.py
-@@ -7,9 +7,9 @@ same three queries and preference decoding.
- """
- 
- from .domain import DISTRICTS, district_code
--from .models import Bridge
- from .preferences import preferences_from_request
- from .queries import severity_totals
-+from .models import Bridge
- 
- 
- def portal_context(request):
 diff --git a/workspace/bridges/static/css/audit.css b/workspace/bridges/static/css/audit.css
 index 86eb2c0..f97ecec 100644
 --- a/workspace/bridges/static/css/audit.css
@@ -833,16 +818,3 @@ index 991cc75..f05fc6e 100644
  
  def _bridge_detail_payload(bridge):
      findings = list(bridge.findings.order_by("id"))
-diff --git a/workspace/config/settings.py b/workspace/config/settings.py
-index 74c39ca..400d8c4 100644
---- a/workspace/config/settings.py
-+++ b/workspace/config/settings.py
-@@ -78,7 +78,7 @@ else:
-     }
- 
- STATIC_URL = "static/"
--STATIC_ROOT = Path(os.environ.get("STATIC_ROOT", BASE_DIR / "staticfiles"))
-+STATIC_ROOT = BASE_DIR / "staticfiles"
- DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
- USE_TZ = True
- TIME_ZONE = "UTC"

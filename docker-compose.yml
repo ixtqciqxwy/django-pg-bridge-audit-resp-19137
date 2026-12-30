@@ -5,13 +5,24 @@ services:
       POSTGRES_DB: bridge_audit
       POSTGRES_USER: bridge_audit
       POSTGRES_PASSWORD: bridge_audit_local
+      PGPASSWORD: bridge_audit_local
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U bridge_audit -d bridge_audit"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U bridge_audit -d bridge_audit && psql -h 127.0.0.1 -U bridge_audit -d bridge_audit -tAc 'select 1' | grep -q 1"]
       interval: 3s
       timeout: 3s
       retries: 20
     volumes:
       - bridge_pgdata:/var/lib/postgresql/data
+    networks:
+      - internal_net
+  cache:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
     networks:
       - internal_net
   api:
@@ -23,11 +34,15 @@ services:
       POSTGRES_USER: bridge_audit
       POSTGRES_PASSWORD: bridge_audit_local
       STATIC_ROOT: /tmp/staticfiles
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ./workspace:/app:ro
     depends_on:
       db:
+        condition: service_healthy
+      cache:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=2)"]
@@ -42,8 +57,10 @@ services:
     volumes:
       - ./workspace:/workspace
     command: ["sleep", "infinity"]
-    networks:
-      - internal_net
+    network_mode: "none"
+    read_only: true
+    tmpfs:
+      - /tmp
   verify:
     build: .
     environment:
@@ -56,6 +73,8 @@ services:
       TARGET_WORKSPACE: /candidate
       API_BASE_URL: http://api:8000
       REQUIRE_LIVE_INFRA: "1"
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ./workspace:/candidate:ro
@@ -65,7 +84,9 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy
-    command: ["sh", "-c", "python -B /verifier/test_bridge_audit.py && python -B /verifier/live_http_check.py"]
+      cache:
+        condition: service_healthy
+    command: ["sh", "-c", "python -B /verifier/test_bridge_audit.py && python -B /verifier/live_http_check.py && python -B /verifier/live_infra_check.py"]
     networks:
       - internal_net
 networks:

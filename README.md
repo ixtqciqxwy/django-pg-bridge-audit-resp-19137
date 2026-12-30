@@ -19,13 +19,15 @@ intact. See `instruction.md` for the full contract.
 - `verifier/run_verifier.sh` behaviour only verifier, 82 tests, optional target argument
 - `verifier/playwright_geometry.py` browser geometry, drawer, resize and offline sync drive
 - `verifier/postgres_live_check.py` full verifier against a real PostgreSQL 16 server
+- `verifier/live_infra_check.py` direct live PostgreSQL row probe and Redis write read delete cycle
 - `verifier/benchmark.py` per variant latency, payload and query counts
 - `verifier/test_e2e_playwright.py` browser end to end entry point
 - `docs/TRACEABILITY.md` acceptance clause to file and test mapping
 - `audit/` executed logs, metrics.json, quality_gates.txt, SPDX inventory, SHA256SUMS
 - `Dockerfile`, `docker-compose.yml`, `requirements.lock` live stack with
-  db, api, solve and verify services on an internal network, real pg8000
-  driver against PostgreSQL 16.4
+  db, cache, api, solve and verify services on an internal network, real
+  pg8000 driver against PostgreSQL 16.4 and real redis driver against
+  Redis 7.2, solve isolated with no network
 - `milestones/DAG.json`, `checkpoints/` milestone checkpoints m1 to m3
 - `audit/compliance_scan.py` read only compliance scan with `--out-dir`
 
@@ -51,9 +53,10 @@ negative controls, the Postgres backend check and the browser drive.
 docker compose up --build
 ```
 
-This starts the db and api services on an internal network. The api
+This starts the db, cache and api services on an internal network. The api
 service applies migrations and seeds the deterministic fixtures on first
 boot, then serves through gunicorn backed by PostgreSQL 16.4 through the
-pg8000 driver. Run the full live verification, behaviour suite against the
-real database plus HTTP checks against the api service, with
-`docker compose run --rm verify`.
+pg8000 driver, with the health probe writing and reading back a Redis key
+through the redis driver. Run the full live verification, behaviour suite
+against the real database plus HTTP and live infrastructure checks against
+the api, database and cache services, with `docker compose run --rm verify`.

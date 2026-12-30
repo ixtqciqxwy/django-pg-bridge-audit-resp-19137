@@ -21,7 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.staticfiles",
-    "bridges",
+    "bridges.apps.BridgesConfig",
 ]
 
 MIDDLEWARE = [

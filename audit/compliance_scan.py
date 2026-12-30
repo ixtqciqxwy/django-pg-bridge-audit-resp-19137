@@ -52,9 +52,29 @@ def duplicate_line_rate(files):
 def reachable_bridge_modules():
     package = WORKSPACE / "bridges"
     by_name = {path.stem: path for path in package.glob("*.py")}
-    roots = ["views", "urls", "apps", "models", "seed_data"]
+    entry_files = [
+        WORKSPACE / "config" / "wsgi.py",
+        WORKSPACE / "config" / "asgi.py",
+        WORKSPACE / "config" / "urls.py",
+        WORKSPACE / "manage.py",
+        WORKSPACE / "seed_bridges.py",
+    ]
+    stack = []
+    for entry in entry_files:
+        if not entry.exists():
+            continue
+        tree = ast.parse(read_text(entry), filename=str(entry))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                if node.module == "bridges":
+                    stack.extend(alias.name.split(".")[0] for alias in node.names)
+                elif node.module.startswith("bridges."):
+                    stack.append(node.module.split(".")[1])
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith("bridges."):
+                        stack.append(alias.name.split(".")[1])
     seen = set()
-    stack = list(roots)
     while stack:
         name = stack.pop()
         if name in seen or name not in by_name:
@@ -72,10 +92,6 @@ def reachable_bridge_modules():
                 for alias in node.names:
                     if alias.name.startswith("bridges."):
                         stack.append(alias.name.split(".")[1])
-    settings = read_text(WORKSPACE / "config" / "settings.py")
-    for name in by_name:
-        if f"bridges.{name}" in settings:
-            seen.add(name)
     return seen, set(by_name)
 
 
@@ -262,10 +278,19 @@ def main(argv=None):
     checks["compose_internal_network"] = (
         "driver: bridge" in compose and "internal: true" in compose
     )
-    checks["compose_no_network_mode_none"] = "network_mode: none" not in compose
-    checks["compose_live_images"] = "postgres:16.4-alpine" in compose
+    checks["compose_verify_has_network"] = (
+        "network_mode" not in compose.split("  verify:")[1]
+    )
+    checks["compose_solve_isolated"] = (
+        'network_mode: "none"' in solve_block and "read_only: true" in solve_block
+    )
+    checks["compose_live_images"] = (
+        "postgres:16.4-alpine" in compose and "redis:7.2-alpine" in compose
+    )
     checks["compose_healthchecks"] = (
-        "pg_isready" in compose and "/healthz/" in compose
+        "pg_isready -h 127.0.0.1" in compose
+        and "redis-cli" in compose
+        and "/healthz/" in compose
     )
     checks["compose_verify_live_env"] = all(
         marker in compose
@@ -276,6 +301,8 @@ def main(argv=None):
             "service_healthy",
             "./verifier:/verifier:ro",
             "./workspace:/candidate:ro",
+            "REDIS_HOST: cache",
+            "live_infra_check.py",
         )
     )
     checks["compose_solve_mounts_source_only"] = (
@@ -288,12 +315,13 @@ def main(argv=None):
         lock_pins.get("pg8000") == "1.31.2"
         and lock_pins.get("django") == "5.1.4"
         and "django-pg8000" in lock_pins
+        and lock_pins.get("redis") == "5.2.1"
     )
     checks["spdx_covers_all_pins"] = not spdx_missing
     checks["spdx_zero_copyleft"] = not copyleft
     checks["docs_no_banned_punctuation"] = banned_punct is None
     checks["docs_describe_live_stack"] = all(
-        marker in docs for marker in ("pg8000", "PostgreSQL", "docker compose")
+        marker in docs for marker in ("pg8000", "PostgreSQL", "Redis", "docker compose")
     )
     checks["no_spoiler_comments"] = not re.search(
         r"deliberate defect|known defects|spoiler|TODO|FIXME",

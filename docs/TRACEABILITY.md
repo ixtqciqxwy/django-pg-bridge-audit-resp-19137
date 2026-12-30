@@ -129,7 +129,7 @@ pass is behavioural, not patch shaped.
 Files: `LICENSE`, `LICENSE_AND_PROVENANCE.md`,
 `audit/spdx_inventory.json`, `audit/compliance_scan.txt`. The scan is
 executed by `audit/run_audit.sh`: dependency pins contain no copyleft
-licence strings, the SPDX inventory lists 24 components covering every
+licence strings, the SPDX inventory lists 26 components covering every
 direct and transitive pin in `requirements.lock` and
 `requirements-verifier.txt` with 0 copyleft entries, and the repository
 text contains no token patterns. `audit/compliance_scan.py` also checks

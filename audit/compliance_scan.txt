@@ -3,8 +3,9 @@ ok: alt_patch_applies
 ok: compose_healthchecks
 ok: compose_internal_network
 ok: compose_live_images
-ok: compose_no_network_mode_none
+ok: compose_solve_isolated
 ok: compose_solve_mounts_source_only
+ok: compose_verify_has_network
 ok: compose_verify_live_env
 ok: dockerfile_copy_allowlist
 ok: dockerfile_installs_lock
@@ -23,12 +24,12 @@ ok: spdx_covers_all_pins
 ok: spdx_zero_copyleft
 ok: src_bytes_at_least_52kb
 ok: src_files_at_least_12
-src_files=31 src_bytes=91012
-duplicate_line_rate=0.160732
-patch_similarity=0.419223019415099
+src_files=32 src_bytes=94023
+duplicate_line_rate=0.163689
+patch_similarity=0.39884607137984135
 token pattern scan over repository text files (expect none):
 none found
 seed determinism markers:
 workspace/bridges/seed_data.py:1:"""Deterministic synthetic fixtures, seed 619137.
 workspace/bridges/seed_data.py:15:SEED = 619137
-task.yaml:10:seed: 619137
+task.yaml:11:seed: 619137

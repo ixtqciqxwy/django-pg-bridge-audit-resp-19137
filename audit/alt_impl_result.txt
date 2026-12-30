@@ -1,9 +1,9 @@
 case: alternate implementation
-command: PYTHON=/tmp/bridge19137-venv/bin/python bash verifier/run_verifier.sh /tmp/tmp.PkfIQeZSNM/alt
-started_utc: 2026-12-30T19:28:10Z
-verifier target: /tmp/tmp.PkfIQeZSNM/alt
+command: PYTHON=/tmp/bridge19137-venv/bin/python bash verifier/run_verifier.sh /tmp/tmp.4NXPuco5bM/alt
+started_utc: 2026-12-30T20:27:32Z
+verifier target: /tmp/tmp.4NXPuco5bM/alt
 verifier python: /tmp/bridge19137-venv/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/bridge19137-venv/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.PkfIQeZSNM/alt/staticfiles/
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/bridge19137-venv/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.4NXPuco5bM/alt/staticfiles/
   mw_instance = middleware(adapted_handler)
 ok
 test_key_at_80_character_limit_is_accepted_and_replays (__main__.BoundaryValidationTests.test_key_at_80_character_limit_is_accepted_and_replays) ... ok
@@ -89,10 +89,10 @@ test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ...
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 82 tests in 0.418s
+Ran 82 tests in 0.405s
 
 OK
 boundary rejection cases=15
-bridges list p95_ms=1.29 median_ms=1.12
+bridges list p95_ms=1.39 median_ms=1.12
 bridges list queries plain=1 filtered=1
 exit_code: 0

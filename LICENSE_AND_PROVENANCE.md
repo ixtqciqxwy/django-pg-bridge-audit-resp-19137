@@ -36,6 +36,7 @@ dependencies.
 | whitenoise | 6.8.2 | MIT | static file serving |
 | pg8000 | 1.31.2 | BSD-3-Clause | pure Python PostgreSQL driver |
 | django-pg8000 | 0.0.5 | MIT-0 | Django database backend for pg8000 |
+| redis | 5.2.1 | MIT | Redis client for the live cache probe |
 | asgiref | 3.14.0 | BSD-3-Clause | Django transitive dependency |
 | sqlparse | 0.6.1 | BSD-3-Clause | Django transitive dependency |
 | packaging | 26.4 | Apache-2.0 OR BSD-2-Clause | gunicorn transitive dependency |
@@ -54,6 +55,7 @@ dependencies.
 | typing-extensions | 4.16.0 | PSF-2.0 | pyee transitive dependency |
 | python | 3.12-slim | PSF-2.0 | api container base image |
 | postgres | 16.4-alpine | PostgreSQL | database container image |
+| redis-image | 7.2-alpine | BSD-3-Clause | cache container image |
 
 Note on the driver choice: the common psycopg driver is LGPL-3.0, which
 would violate the zero copyleft constraint for this delivery, so the stack

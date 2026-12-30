@@ -3,6 +3,6 @@
   "milestones": [
     {"id": "m1", "title": "Responsive layout, drawer, offline sync and validation behaviour", "checkpoint": "checkpoints/m1", "depends_on": []},
     {"id": "m2", "title": "Packaging, provenance and compliance scan", "checkpoint": "checkpoints/m2", "depends_on": ["m1"]},
-    {"id": "m3", "title": "Live PostgreSQL and HTTP integration", "checkpoint": "checkpoints/m3", "depends_on": ["m2"]}
+    {"id": "m3", "title": "Live PostgreSQL, Redis and HTTP integration", "checkpoint": "checkpoints/m3", "depends_on": ["m2"]}
   ]
 }

@@ -6,7 +6,9 @@ unreachable. Readiness runs one round trip query and reports the register
 counts, so an empty database is visible before traffic arrives.
 """
 
+import os
 import time
+import uuid
 
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
@@ -22,6 +24,26 @@ def database_round_trip():
         row = cursor.fetchone()
     elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
     return {"ok": bool(row and row[0] == 1), "latency_ms": elapsed_ms}
+
+
+def cache_round_trip():
+    """Write and read back a probe key on the live Redis cache."""
+    import redis
+
+    client = redis.Redis(
+        host=os.environ["REDIS_HOST"],
+        port=int(os.environ.get("REDIS_PORT", "6379")),
+        socket_connect_timeout=2,
+        socket_timeout=2,
+        decode_responses=True,
+    )
+    key = "bridge:health:probe"
+    value = uuid.uuid4().hex
+    started = time.perf_counter()
+    client.set(key, value, ex=30)
+    stored = client.get(key)
+    latency_ms = round((time.perf_counter() - started) * 1000, 2)
+    return {"ok": stored == value, "latency_ms": latency_ms}
 
 
 def pending_migrations():
@@ -53,6 +75,11 @@ def readiness_payload():
         checks["migrations"] = {"ok": not pending, "pending": pending}
     except Exception as error:
         checks["migrations"] = {"ok": False, "error": type(error).__name__}
+    if os.environ.get("REDIS_HOST"):
+        try:
+            checks["cache"] = cache_round_trip()
+        except Exception as error:  # probe must report, never raise
+            checks["cache"] = {"ok": False, "error": type(error).__name__}
     counts = {}
     if checks["database"]["ok"]:
         try:

@@ -5,6 +5,7 @@ difficulty: hard
 stack:
   framework: Django 5.1.4
   database: PostgreSQL 16.4 via pg8000 1.31.2 and django-pg8000 0.0.5
+  cache: Redis 7.2 via redis 5.2.1
   version: 3.0.0
   runtime: Python 3.12
 seed: 619137
@@ -44,13 +45,15 @@ entrypoints:
   alternate_patch: solution/alt_impl.patch
   verifier: verifier/run_verifier.sh
   live_http_check: verifier/live_http_check.py
+  live_infra_check: verifier/live_infra_check.py
   compliance_scan: audit/compliance_scan.py
   milestones: milestones/DAG.json
 compose_services:
-  - db postgres 16.4 with pg_isready healthcheck
-  - api django application with healthz healthcheck
-  - solve candidate workspace shell
-  - verify behaviour suite and live HTTP checks on the internal network
+  - db postgres 16.4 with TCP pg_isready and psql healthcheck
+  - cache redis 7.2 with redis-cli ping healthcheck
+  - api django application with healthz healthcheck probing database and cache
+  - solve candidate workspace shell isolated with no network
+  - verify behaviour suite, live HTTP checks and live infrastructure checks on the internal network
 acceptance:
   - AC1 complete task package with instruction, workspace, reference and verifier
   - AC2 environment starts independently and reproduces from the deterministic seed

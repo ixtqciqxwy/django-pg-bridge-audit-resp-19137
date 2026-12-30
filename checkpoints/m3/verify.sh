@@ -5,6 +5,10 @@ tmp_file="$(mktemp)"
 if [ -n "${API_BASE_URL:-}" ]; then
   python3 -B verifier/live_http_check.py >"$tmp_file" 2>&1
   status=$?
+  if [ "$status" -eq 0 ] && [ -n "${REDIS_HOST:-}" ]; then
+    python3 -B verifier/live_infra_check.py >>"$tmp_file" 2>&1
+    status=$?
+  fi
 else
   "${PYTHON:-python3}" -B verifier/postgres_live_check.py >"$tmp_file" 2>&1
   status=$?

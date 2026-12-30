@@ -1,12 +1,13 @@
 asgiref==3.14.0
 asn1crypto==1.5.1
-django==5.1.4
 django-pg8000==0.0.5
+django==5.1.4
 gunicorn==23.0.0
 packaging==26.4
 pg8000==1.31.2
 python-dateutil==4.0.0
 pytz==2026.6
+redis==5.2.1
 scramp==1.5.0
 sqlparse==0.6.1
 tzdata==2026.6

@@ -4,27 +4,27 @@
   "verifier": {
     "nop": {
       "tests_run": 82,
-      "seconds": 0.39,
+      "seconds": 0.397,
       "passed": false,
-      "p95_ms": 1.69,
-      "median_ms": 0.7,
+      "p95_ms": 1.47,
+      "median_ms": 0.67,
       "queries_plain": 1,
       "queries_filtered": 1
     },
     "reference": {
       "tests_run": 82,
-      "seconds": 0.596,
+      "seconds": 1.023,
       "passed": true,
-      "p95_ms": 0.89,
+      "p95_ms": 1.01,
       "median_ms": 0.68,
       "queries_plain": 1,
       "queries_filtered": 1
     },
     "alternate": {
       "tests_run": 82,
-      "seconds": 0.418,
+      "seconds": 0.405,
       "passed": true,
-      "p95_ms": 1.29,
+      "p95_ms": 1.39,
       "median_ms": 1.12,
       "queries_plain": 1,
       "queries_filtered": 1
@@ -33,7 +33,7 @@
   "negative_controls": {
     "control-clip": {
       "tests_run": 82,
-      "seconds": 0.391,
+      "seconds": 0.388,
       "failures": 67,
       "errors": 4,
       "failing_tests": [
@@ -93,7 +93,7 @@
     },
     "control-ui": {
       "tests_run": 82,
-      "seconds": 0.392,
+      "seconds": 0.398,
       "failures": 47,
       "errors": 4,
       "failing_tests": [
@@ -133,7 +133,7 @@
     },
     "control-backend": {
       "tests_run": 82,
-      "seconds": 0.751,
+      "seconds": 0.619,
       "failures": 20,
       "errors": 0,
       "failing_tests": [
@@ -161,7 +161,7 @@
     },
     "control-keyless": {
       "tests_run": 82,
-      "seconds": 1.762,
+      "seconds": 1.808,
       "failures": 16,
       "errors": 4,
       "failing_tests": [
@@ -185,7 +185,7 @@
     },
     "control-status": {
       "tests_run": 82,
-      "seconds": 1.077,
+      "seconds": 1.507,
       "failures": 31,
       "errors": 0,
       "failing_tests": [
@@ -388,15 +388,15 @@
   "postgres_live": [
     "server: PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit",
     "case: reference on PostgreSQL database bridge_ref",
-    "bridges list p95_ms=1.31 median_ms=1.21",
+    "bridges list p95_ms=1.32 median_ms=1.19",
     "bridges list queries plain=1 filtered=1",
-    "Ran 82 tests in 1.328s",
+    "Ran 82 tests in 1.240s",
     "OK",
     "exit_code: 0",
     "case: alternate on PostgreSQL database bridge_alt",
-    "bridges list p95_ms=1.61 median_ms=1.33",
+    "bridges list p95_ms=1.67 median_ms=1.34",
     "bridges list queries plain=1 filtered=1",
-    "Ran 82 tests in 1.293s",
+    "Ran 82 tests in 1.309s",
     "OK",
     "exit_code: 0",
     "postgres live check: OK"
