@@ -1,9 +1,9 @@
 case: nop unmodified workspace
-command: PYTHON=/tmp/bridge19137-venv/bin/python bash verifier/run_verifier.sh /tmp/tmp.4NXPuco5bM/nop
-started_utc: 2026-12-30T20:27:30Z
-verifier target: /tmp/tmp.4NXPuco5bM/nop
+command: PYTHON=/tmp/bridge19137-venv/bin/python bash verifier/run_verifier.sh /tmp/tmp.ibQkqSm5Rc/nop
+started_utc: 2026-12-30T20:56:36Z
+verifier target: /tmp/tmp.ibQkqSm5Rc/nop
 verifier python: /tmp/bridge19137-venv/bin/python
-test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/bridge19137-venv/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.4NXPuco5bM/nop/staticfiles/
+test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) ... /tmp/bridge19137-venv/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: /tmp/tmp.ibQkqSm5Rc/nop/staticfiles/
   mw_instance = middleware(adapted_handler)
 
   test_boundary_payload_matrix_is_422_and_stores_nothing (__main__.BoundaryValidationTests.test_boundary_payload_matrix_is_422_and_stores_nothing) (case='boolean bridge_id') ... FAIL
@@ -355,14 +355,14 @@ Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 382, in test_concurrent_distinct_keys_each_land_once
     self.assertEqual(stored, set(keys))
 AssertionError: Items in the second set but not the first:
-'verifier-distinct-2'
-'verifier-distinct-7'
-'verifier-distinct-1'
 'verifier-distinct-3'
-'verifier-distinct-5'
+'verifier-distinct-1'
+'verifier-distinct-7'
+'verifier-distinct-4'
 'verifier-distinct-6'
 'verifier-distinct-0'
-'verifier-distinct-4'
+'verifier-distinct-5'
+'verifier-distinct-2'
 
 ======================================================================
 FAIL: test_invalid_replay_is_422_and_original_row_untouched (__main__.CoupledSyncFaultTests.test_invalid_replay_is_422_and_original_row_untouched)
@@ -378,7 +378,7 @@ FAIL: test_mixed_duplicate_and_distinct_concurrent_retries (__main__.CoupledSync
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 403, in test_mixed_duplicate_and_distinct_concurrent_retries
     self.assertEqual(len(shared_ids), 1, results)
-AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 93), ('verifier-mixed-shared', 201, 94), ('verifier-mixed-shared', 201, 95), ('verifier-mixed-shared', 201, 101), ('verifier-mixed-shared', 201, 99), ('verifier-mixed-shared', 201, 96), ('verifier-mixed-solo-0', 201, 98), ('verifier-mixed-solo-1', 201, 100), ('verifier-mixed-solo-2', 201, 97), ('verifier-mixed-solo-3', 201, 102)]
+AssertionError: 6 != 1 : [('verifier-mixed-shared', 201, 93), ('verifier-mixed-shared', 201, 102), ('verifier-mixed-shared', 201, 94), ('verifier-mixed-shared', 201, 100), ('verifier-mixed-shared', 201, 95), ('verifier-mixed-shared', 201, 101), ('verifier-mixed-solo-0', 201, 97), ('verifier-mixed-solo-1', 201, 99), ('verifier-mixed-solo-2', 201, 98), ('verifier-mixed-solo-3', 201, 96)]
 
 ======================================================================
 FAIL: test_open_findings_counter_increments_once_despite_retries (__main__.CoupledSyncFaultTests.test_open_findings_counter_increments_once_despite_retries)
@@ -544,7 +544,7 @@ FAIL: test_concurrent_retries_store_one_row (__main__.IdempotentSyncTests.test_c
 Traceback (most recent call last):
   File "/home/hatch/work/django_pg_bridge_audit_resp_19137/verifier/test_bridge_audit.py", line 172, in test_concurrent_retries_store_one_row
     self.assertEqual(len({row_id for _, row_id in results}), 1, results)
-AssertionError: 6 != 1 : [(201, 112), (201, 109), (201, 114), (201, 111), (201, 110), (201, 113)]
+AssertionError: 6 != 1 : [(201, 111), (201, 109), (201, 112), (201, 113), (201, 110), (201, 114)]
 
 ======================================================================
 FAIL: test_first_submission_created_then_duplicate_replays (__main__.IdempotentSyncTests.test_first_submission_created_then_duplicate_replays)
@@ -788,10 +788,10 @@ Traceback (most recent call last):
 AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ----------------------------------------------------------------------
-Ran 82 tests in 0.397s
+Ran 82 tests in 0.426s
 
 FAILED (failures=66, errors=4)
 boundary rejection cases=15
-bridges list p95_ms=1.47 median_ms=0.67
+bridges list p95_ms=0.98 median_ms=0.73
 bridges list queries plain=1 filtered=1
 exit_code: 1

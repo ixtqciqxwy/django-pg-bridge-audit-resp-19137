@@ -24,12 +24,12 @@ ok: spdx_covers_all_pins
 ok: spdx_zero_copyleft
 ok: src_bytes_at_least_52kb
 ok: src_files_at_least_12
-src_files=32 src_bytes=94023
-duplicate_line_rate=0.163689
+src_files=32 src_bytes=96327
+duplicate_line_rate=0.168008
 patch_similarity=0.39884607137984135
 token pattern scan over repository text files (expect none):
 none found
 seed determinism markers:
 workspace/bridges/seed_data.py:1:"""Deterministic synthetic fixtures, seed 619137.
-workspace/bridges/seed_data.py:15:SEED = 619137
+workspace/bridges/seed_data.py:14:SEED = 619137
 task.yaml:11:seed: 619137

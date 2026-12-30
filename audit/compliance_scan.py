@@ -58,6 +58,7 @@ def reachable_bridge_modules():
         WORKSPACE / "config" / "urls.py",
         WORKSPACE / "manage.py",
         WORKSPACE / "seed_bridges.py",
+        WORKSPACE / "bridges" / "__init__.py",
     ]
     stack = []
     for entry in entry_files:
@@ -65,10 +66,15 @@ def reachable_bridge_modules():
             continue
         tree = ast.parse(read_text(entry), filename=str(entry))
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and node.module:
-                if node.module == "bridges":
+            if isinstance(node, ast.ImportFrom):
+                if node.level == 1 and entry.parent == package:
+                    if node.module:
+                        stack.append(node.module.split(".")[0])
+                    else:
+                        stack.extend(alias.name.split(".")[0] for alias in node.names)
+                elif node.module == "bridges":
                     stack.extend(alias.name.split(".")[0] for alias in node.names)
-                elif node.module.startswith("bridges."):
+                elif node.module and node.module.startswith("bridges."):
                     stack.append(node.module.split(".")[1])
             elif isinstance(node, ast.Import):
                 for alias in node.names:
@@ -92,6 +98,12 @@ def reachable_bridge_modules():
                 for alias in node.names:
                     if alias.name.startswith("bridges."):
                         stack.append(alias.name.split(".")[1])
+            elif (
+                isinstance(node, ast.Constant)
+                and isinstance(node.value, str)
+                and node.value.startswith("bridges.")
+            ):
+                stack.append(node.value.split(".")[1])
     return seen, set(by_name)
 
 

@@ -28,15 +28,15 @@
   },
   "copyleft_components": [],
   "duplicate_files": [],
-  "duplicate_line_rate": 0.163689,
+  "duplicate_line_rate": 0.168008,
   "fake_trial_files": [],
   "milestone_errors": [],
   "orphan_modules": [],
   "patch_similarity": 0.398846,
-  "source_lines": 2071,
+  "source_lines": 2113,
   "spdx_missing": [],
-  "src_bytes": 94023,
+  "src_bytes": 96327,
   "src_files": 32,
   "status": "PASS",
-  "unique_lines": 1732
+  "unique_lines": 1758
 }

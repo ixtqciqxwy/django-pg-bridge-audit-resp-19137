@@ -10,8 +10,19 @@ records programme activity such as exports and import checks.
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from . import apps, context, middleware, seed_data, urls
 from .domain import CHECKLIST_STATUSES, ELEMENTS, EVENT_KINDS
 from .domain import SEVERITIES as SEVERITY_NAMES
+
+
+def runtime_modules():
+    """Runtime modules wired into the register package entry point."""
+    assert apps.BridgesConfig.name == "bridges"
+    assert callable(context.portal_context)
+    assert middleware.HEADER_REQUEST_ID == "X-Request-Id"
+    assert seed_data.SEED == 619137
+    assert urls.urlpatterns
+    return apps, context, middleware, seed_data, urls
 
 
 class Bridge(models.Model):

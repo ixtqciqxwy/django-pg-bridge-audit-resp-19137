@@ -7,13 +7,14 @@ same three queries and preference decoding.
 """
 
 from .domain import DISTRICTS, district_code
-from .models import Bridge
 from .preferences import preferences_from_request
-from .queries import severity_totals
 
 
 def portal_context(request):
     """District navigation, headline counts and preferences for templates."""
+    from .models import Bridge
+    from .queries import severity_totals
+
     district_rows = []
     counts = {}
     for row in Bridge.objects.values("district"):

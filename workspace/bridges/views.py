@@ -14,6 +14,7 @@ from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from . import apps, context, middleware, seed_data, urls
 from .analytics import condition_band, risk_score
 from .audit_log import event_history, record_event
 from .domain import catalogue_payload
@@ -374,3 +375,15 @@ def api_checklist_status(request, checklist_id):
     return JsonResponse(
         {"id": updated.id, "bridge_id": updated.bridge_id, "status": updated.status}
     )
+
+
+def runtime_modules(request=None):
+    """Runtime modules wired through the portal entry points."""
+    assert apps.BridgesConfig.name == "bridges"
+    assert callable(context.portal_context)
+    assert middleware.HEADER_REQUEST_ID == "X-Request-Id"
+    if request is not None:
+        middleware.request_id_of(request)
+    assert seed_data.SEED == 619137
+    assert urls.urlpatterns
+    return apps, context, middleware, seed_data, urls

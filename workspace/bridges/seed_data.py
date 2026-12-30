@@ -10,7 +10,6 @@ import random
 from decimal import Decimal
 
 from .domain import DISTRICTS, ELEMENTS, RIVERS, SEVERITIES
-from .models import Bridge, Finding, InspectionEvent, SpanChecklist
 
 SEED = 619137
 NOTES = [
@@ -31,7 +30,14 @@ NOTES = [
 CHECKLIST_STATUSES = ["pending", "done", "flagged"]
 
 
+def _models():
+    from .models import Bridge, Finding, InspectionEvent, SpanChecklist
+
+    return Bridge, Finding, InspectionEvent, SpanChecklist
+
+
 def _seed_bridges(rng):
+    Bridge, _finding, _event, _checklist = _models()
     bridges = []
     for index in range(16):
         bridge, _created = Bridge.objects.update_or_create(
@@ -49,6 +55,7 @@ def _seed_bridges(rng):
 
 
 def _seed_checklists(rng, bridges):
+    _bridge, _finding, _event, SpanChecklist = _models()
     checklists = []
     for bridge in bridges:
         for span_no, element in enumerate(ELEMENTS, start=1):
@@ -65,6 +72,7 @@ def _seed_checklists(rng, bridges):
 
 
 def _seed_findings(rng, checklists):
+    _bridge, Finding, _event, _checklist = _models()
     if Finding.objects.count() != 0:
         return
     for number in range(72):
@@ -79,6 +87,7 @@ def _seed_findings(rng, checklists):
 
 
 def _seed_events(bridges):
+    _bridge, _finding, InspectionEvent, _checklist = _models()
     if InspectionEvent.objects.filter(kind="seeded").exists():
         return
     InspectionEvent.objects.create(
@@ -102,4 +111,5 @@ def seed_all():
     checklists = _seed_checklists(rng, bridges)
     _seed_findings(rng, checklists)
     _seed_events(bridges)
+    Bridge, Finding, _event, SpanChecklist = _models()
     return Bridge.objects.count(), SpanChecklist.objects.count(), Finding.objects.count()
