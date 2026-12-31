@@ -10,7 +10,8 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
------------
+idationTests.test_unknown_bridge_is_422)
+----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/verifier/test_bridge_audit.py", line 211, in test_unknown_bridge_is_422
     self.assert_rejected_422(response)
@@ -19,44 +20,86 @@ Traceback (most recent call last):
 AssertionError: 400 != 422 : b'{"error": "invalid finding"}'
 
 ----------------------------------------------------------------------
-Ran 82 tests in 1.847s
+Ran 82 tests in 4.960s
 
 FAILED (failures=66, errors=4)
+--- STDOUT ---
+boundary rejection cases=15
+bridges list p95_ms=24.42 median_ms=6.68
+bridges list queries plain=1 filtered=1
 
 ## Oracle Reference Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - live_pg_proof:
 12
-315
+313
 - live_redis_proof:
 1
-total_commands_processed:33
+total_commands_processed:35
 keyspace_hits:6
 keyspace_misses:0
 - tail:
-ty_is_422_with_field_errors) ... ok
+ ... ok
+test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors) ... ok
 test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... ok
 test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... ok
 test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ... ok
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 82 tests in 1.880s
+Ran 82 tests in 2.144s
 
 OK
+--- STDOUT ---
+boundary rejection cases=15
+bridges list p95_ms=4.58 median_ms=2.13
+bridges list queries plain=1 filtered=1
+ok: healthz ready
+ok: healthz counts {'bridges': 16, 'checklists': 96, 'findings': 103}
+ok: database vendor is postgresql
+ok: live redis cache round trip {'ok': True, 'latency_ms': 1.22}
+ok: bridge list
+ok: list rows carry condition_band
+ok: composed district and severity filter
+ok: first sync creates
+ok: replayed sync deduplicates
+ok: invalid finding is 422
+live http check: OK
+ok: live postgres rows {'bridges_bridge': 16, 'bridges_spanchecklist': 96, 'bridges_finding': 104} probe_written=1
+ok: live redis write/read/delete stored=True
+live infra check: OK
 
 ## Alternative Independent Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-ty_is_422_with_field_errors) ... ok
+ ... ok
+test_invalid_severity_is_422_with_field_errors (__main__.ValidationTests.test_invalid_severity_is_422_with_field_errors) ... ok
 test_malformed_json_is_422 (__main__.ValidationTests.test_malformed_json_is_422) ... ok
 test_missing_idempotency_key_is_422 (__main__.ValidationTests.test_missing_idempotency_key_is_422) ... ok
 test_missing_note_is_422 (__main__.ValidationTests.test_missing_note_is_422) ... ok
 test_unknown_bridge_is_422 (__main__.ValidationTests.test_unknown_bridge_is_422) ... ok
 
 ----------------------------------------------------------------------
-Ran 82 tests in 1.963s
+Ran 82 tests in 2.751s
 
 OK
+--- STDOUT ---
+boundary rejection cases=15
+bridges list p95_ms=3.19 median_ms=2.75
+bridges list queries plain=1 filtered=1
+ok: healthz ready
+ok: healthz counts {'bridges': 16, 'checklists': 96, 'findings': 103}
+ok: database vendor is postgresql
+ok: live redis cache round trip {'ok': True, 'latency_ms': 2.7}
+ok: bridge list
+ok: list rows carry condition_band
+ok: composed district and severity filter
+ok: first sync creates
+ok: replayed sync deduplicates
+ok: invalid finding is 422
+live http check: OK
+ok: live postgres rows {'bridges_bridge': 16, 'bridges_spanchecklist': 96, 'bridges_finding': 104} probe_written=1
+ok: live redis write/read/delete stored=True
+live infra check: OK
